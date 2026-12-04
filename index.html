@@ -25,7 +25,7 @@
   --bad:#f87171;
   --radius:16px;
   /* 2K 屏已成主流 —— 内容区不能还卡在 1180px；正文行长另用 --maxw-prose 收窄 */
-  --maxw:1680px;
+  --maxw:1600px;
   --maxw-prose:860px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -72,19 +72,35 @@ a{color:inherit;text-decoration:none}
   background:rgba(5,12,24,.72);
   border-bottom:1px solid var(--line);
 }
-.nav-inner{max-width:var(--maxw);margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:28px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:.02em}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:inline-flex;align-items:center;gap:0.55rem;font-weight:700;font-size:1.05rem;color:var(--txt)}
 .brand .en{color:var(--txt)}
 .brand-sub{font-size:11px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase}
-.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:1.15rem;font-size:14px;color:var(--muted)}
 .nav-links a{transition:color .2s}
 .nav-links a:hover{color:var(--cyan)}
+.nav-links a.active{color:var(--cyan);font-weight:600}
 .nav-cta{
-  padding:9px 20px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;
+  padding:0.5rem 1.05rem;border-radius:10px;font-size:0.9rem;font-weight:600;white-space:nowrap;
   background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f;
   transition:transform .2s, box-shadow .2s;
 }
 .nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(63,210,240,.35)}
+
+/* 本页目录条：导航之下的一行小节锚点（与应用内 intro.html 同一形态） */
+.nav-anchors{
+  display:flex;gap:26px;align-items:center;
+  max-width:var(--maxw);margin:0 auto;padding:9px 40px 11px;
+  font-size:13.5px;color:var(--muted2);
+  background:rgba(5,12,24,.55);
+  border-top:1px solid var(--line);
+  overflow-x:auto;white-space:nowrap;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.nav-anchors::-webkit-scrollbar{display:none}
+.nav-anchors a{transition:color .2s}
+.nav-anchors a:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Hero ---------- */
 .hero{padding:88px 0 40px;position:relative}
@@ -421,7 +437,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
   .mod-grid{columns:2 320px}
 }
 @media (max-width:860px){
-  .nav-links{display:none}
+  .nav-links{gap:0.9rem}
+  .nav-links a{font-size:13px}
   .harden-grid,.stats-grid{grid-template-columns:1fr}
   .mod-grid{columns:1}
   .vs-grid{grid-template-columns:1fr;gap:18px}
@@ -440,29 +457,31 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
 <!-- ============ 导航 ============ -->
 <nav class="nav">
   <div class="nav-inner">
-    <a class="brand" href="#top">
+    <a class="brand" href="index.html">
       <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="38" height="38" rx="10" fill="#0c1a33" stroke="rgba(120,170,255,.3)"/>
         <path d="M6 26 L14 26 L16 20 L24 20 L26 26 L34 26 L31 31 L9 31 Z" fill="#3fd2f0" opacity=".9"/>
         <path d="M15 20 L15 14 L25 14 L25 20" stroke="#e6b955" stroke-width="2" fill="none"/>
         <path d="M4 34 Q10 32 14 34 T24 34 T36 34" stroke="#2ea8ff" stroke-width="1.6" fill="none" opacity=".7"/>
       </svg>
-      <span>
-        <span class="en">MariOS</span><br>
-        <span class="brand-sub">航运商业操作系统</span>
-      </span>
+      <span class="en">MariOS</span>
     </a>
     <div class="nav-links">
-      <a href="#pain">痛点</a>
-      <a href="#who">适用对象</a>
-      <a href="#loop">全链路闭环</a>
-      <a href="#modules">产品能力</a>
+      <a href="index.html" class="active">首页</a>
+      <a href="index-customer.html">产品介绍</a>
       <a href="pricing.html">价格</a>
-      <a href="#hardening">工程加固</a>
-      <a href="#stats">平台数据</a>
-      <a href="#deploy">部署集成</a>
+      <a href="https://marios.cn/manual">操作手册</a>
     </div>
-    <a class="nav-cta" href="#contact">预约演示</a>
+    <a class="nav-cta" href="https://marios.cn/login">登录</a>
+  </div>
+  <div class="nav-anchors">
+    <a href="#pain">痛点</a>
+    <a href="#who">适用对象</a>
+    <a href="#loop">全链路闭环</a>
+    <a href="#modules">产品能力</a>
+    <a href="#hardening">工程加固</a>
+    <a href="#stats">平台数据</a>
+    <a href="#deploy">部署集成</a>
   </div>
 </nav>
 

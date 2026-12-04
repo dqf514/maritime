@@ -144,18 +144,25 @@
 
 /* —— Shared public top nav (landing / login) —— */
 .public-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0 1.5rem;
-  min-height: var(--topbar);
+  display: block;
   position: sticky;
   top: 0;
   z-index: 30;
   background: rgba(7, 17, 29, 0.9);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(10px);
+}
+/* 内层与正文同宽（1600px）—— 2K 屏上导航左右边缘与内容对齐 */
+.public-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  min-height: var(--topbar);
 }
 .public-nav-brand {
   display: inline-flex;

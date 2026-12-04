@@ -1,0 +1,96 @@
+/* ============================================================================
+ * 公开站统一顶部导航（静态页共用）
+ *
+ * 唯一口径：**首页 · 产品介绍 · 价格 · 操作手册** + 语言 + 登录。
+ * 应用内路由（`components/PublicNav.tsx`）用的是同一套类名与同一份规则 ——
+ * 改动这里请同步改 `styles/portal.css` 里的 `.public-nav*` 规则（那边是打包进
+ * bundle 的，不能直接引本文件）。
+ *
+ * 页面宽度统一 **1600px**（与 `.land-*` / `.land-price-section` 一致）：
+ * 导航条的内层 `.public-nav-inner` 与正文同宽 → 2K 屏上品牌字与内容左边缘对齐，
+ * 登录按钮与右边缘对齐，不再是"导航顶到边、内容缩中间"的错位。
+ * ========================================================================== */
+.public-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(7, 17, 29, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.public-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  min-height: 64px;
+}
+.public-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #eef3f6;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.public-nav-brand:hover { color: #fff; text-decoration: none; }
+.public-nav-brand img { display: block; }
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+.public-nav-links a {
+  color: #c5d5df;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.public-nav-links a:hover { color: #fff; }
+.public-nav-links a.active {
+  color: var(--portal-accent, #1A9B96);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.public-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.public-nav-lang {
+  color: #9eb2bf;
+  font-size: 0.82rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.public-nav-lang:hover { color: #fff; }
+.public-nav-lang.is-active { color: var(--portal-accent, #1A9B96); font-weight: 600; }
+.public-nav-cta {
+  color: #0b1f2a !important;
+  background: var(--portal-accent, #1A9B96);
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.public-nav-cta:hover { filter: brightness(1.06); text-decoration: none; }
+
+@media (max-width: 900px) {
+  .public-nav-inner { padding: 0 1rem; }
+  .public-nav-links { gap: 0.8rem; overflow-x: auto; }
+  .public-nav-links a { font-size: 0.86rem; }
+}
+@media (max-width: 620px) {
+  .public-nav-links { display: none; }
+}

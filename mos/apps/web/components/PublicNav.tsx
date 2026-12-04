@@ -25,27 +25,29 @@ export function PublicNav({ brand, current, compact }: PublicNavProps) {
 
   return (
     <header className={compact ? "public-nav public-nav-compact" : "public-nav"}>
-      <Link href="/" className="public-nav-brand">
-        <img src={assetUrl(brand?.icon_url) || "/branding/mark.svg"} alt="" width={markSize} height={markSize} />
-        <strong>{name}</strong>
-      </Link>
-      <nav className="public-nav-links">
-        {LINKS.map((l) => (
-          <Link
-            key={l.id}
-            href={l.href}
-            className={current === l.id ? "active" : undefined}
-            aria-current={current === l.id ? "page" : undefined}
-          >
-            {t(l.key, l.fallback)}
-          </Link>
-        ))}
-      </nav>
-      <div className="public-nav-actions">
-        <LanguageSwitcher />
-        <Link href="/login" className="btn btn-primary public-nav-cta">
-          {t("portal.sign_in", "Sign in")}
+      <div className="public-nav-inner">
+        <Link href="/" className="public-nav-brand">
+          <img src={assetUrl(brand?.icon_url) || "/branding/mark.svg"} alt="" width={markSize} height={markSize} />
+          <strong>{name}</strong>
         </Link>
+        <nav className="public-nav-links" aria-label={t("portal.nav_primary", { en: "Primary navigation", zh: "主导航" })}>
+          {LINKS.map((l) => (
+            <Link
+              key={l.id}
+              href={l.href}
+              className={current === l.id ? "active" : undefined}
+              aria-current={current === l.id ? "page" : undefined}
+            >
+              {t(l.key, l.fallback)}
+            </Link>
+          ))}
+        </nav>
+        <div className="public-nav-actions">
+          <LanguageSwitcher />
+          <Link href="/login" className="btn btn-primary public-nav-cta">
+            {t("portal.sign_in", "Sign in")}
+          </Link>
+        </div>
       </div>
     </header>
   );

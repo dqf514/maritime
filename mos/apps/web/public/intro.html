@@ -53,28 +53,9 @@ a{color:inherit;text-decoration:none}
 }
 
 /* ---------- 导航 ---------- */
-.nav{
-  position:sticky;top:0;z-index:50;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  background:rgba(5,12,24,.75);
-  border-bottom:1px solid var(--line);
-}
-.nav-inner{max-width:var(--maxw);margin:0 auto;padding:16px 30px;display:flex;align-items:center;gap:30px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
-.brand-sub{font-size:12px;color:var(--muted2);letter-spacing:.16em}
-.nav-links{display:flex;gap:30px;margin-left:auto;font-size:15.5px;color:var(--muted)}
-.nav-links a{transition:color .2s}
-.nav-links a:hover{color:var(--cyan)}
-.nav-links a.active{color:var(--cyan);font-weight:600}
-.nav-cta{
-  padding:11px 24px;border-radius:11px;font-size:15px;font-weight:600;
-  background:var(--cyan2);color:#0b1f2a;
-  transition:transform .2s, box-shadow .2s;
-}
-.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(43,181,176,.35)}
 .nav-anchors{
   display:flex;gap:26px;align-items:center;
-  max-width:var(--maxw);margin:0 auto;padding:9px 30px 11px;
+  max-width:1600px;margin:0 auto;padding:9px 30px 11px;
   font-size:13.5px;color:var(--muted2);
   background:rgba(5,12,24,.55);
   border-top:1px solid var(--line);
@@ -85,6 +66,10 @@ a{color:inherit;text-decoration:none}
 .nav-anchors::-webkit-scrollbar{display:none}
 .nav-anchors a{transition:color .2s}
 .nav-anchors a:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+
+/* 页脚品牌（顶部导航已改用 .public-nav-*） */
+.brand{display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
+.brand-sub{font-size:12px;color:var(--muted2);letter-spacing:.16em}
 
 /* ---------- Hero ---------- */
 .hero{padding:96px 0 60px}
@@ -269,7 +254,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
   .trust-grid{grid-template-columns:1fr}
 }
 @media (max-width:820px){
-  .nav-links{display:none}
+  .public-nav-links{display:none}
   .nav-anchors{gap:20px;padding:8px 22px 10px;font-size:12.5px}
   .pain-grid,.hl-grid,.start-grid{grid-template-columns:1fr}
   .day-step,.day-step:nth-child(even){grid-template-columns:1fr;gap:26px;padding:32px 28px}
@@ -281,40 +266,30 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
 }
 </style>
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
+  <link rel="stylesheet" href="/site-nav.css" />
 </head>
 <body>
 <div class="bg-glow"></div>
 
-<!-- ============ 导航 ============ -->
-<nav class="nav">
-  <div class="nav-inner">
-    <a class="brand" href="/">
-      <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="38" height="38" rx="10" fill="#0c1a33" stroke="rgba(120,170,255,.3)"/>
-        <path d="M6 26 L14 26 L16 20 L24 20 L26 26 L34 26 L31 31 L9 31 Z" fill="#2BB5B0" opacity=".9"/>
-        <path d="M15 20 L15 14 L25 14 L25 20" stroke="#7fdfd9" stroke-width="2" fill="none"/>
-        <path d="M4 34 Q10 32 14 34 T24 34 T36 34" stroke="#1A9B96" stroke-width="1.6" fill="none" opacity=".7"/>
-      </svg>
-      <span>
-        <span class="en">MariOS</span><br>
-        <span class="brand-sub">航运生意，一个系统管好</span>
-      </span>
+<header class="public-nav">
+  <div class="public-nav-inner">
+    <a class="public-nav-brand" href="/">
+      <img src="/branding/mark.svg" alt="" width="28" height="28" />
+      <strong>MariOS</strong>
     </a>
-    <div class="nav-links">
-      <a href="/">首页</a>
-      <a class="active" href="/intro.html">产品介绍</a>
-      <a href="/manual">操作手册</a>
+    <nav class="public-nav-links" aria-label="主导航">
+      <a href="/" class="">首页</a>
+      <a href="/intro.html" class="active">产品介绍</a>
+      <a href="/pricing" class="">价格</a>
+      <a href="/manual" class="">操作手册</a>
+    </nav>
+    <div class="public-nav-actions">
+      <a class="public-nav-lang" href="#" hreflang="zh">中文</a>
+      <a class="public-nav-lang" href="#" hreflang="en">EN</a>
+      <a class="public-nav-cta" href="/login">登录</a>
     </div>
-    <a class="nav-cta" href="/login">登录</a>
   </div>
-  <div class="nav-anchors">
-    <a href="#pain">您的烦恼</a>
-    <a href="#day">一天的工作</a>
-    <a href="#highlights">十二大亮点</a>
-    <a href="#trust">放心之选</a>
-    <a href="#start">开始使用</a>
-  </div>
-</nav>
+</header>
 
 <!-- ============ Hero ============ -->
 <header class="hero" id="top">

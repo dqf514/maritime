@@ -88,6 +88,8 @@ export default function PricingPage() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ tone: "ok" | "error"; text: string; id?: string } | null>(null);
+  // 品牌（logo / 名称）—— 与落地页同源，导航栏外观一致
+  const [brand, setBrand] = useState<{ product_name?: string; icon_url?: string } | null>(null);
 
   const load = useCallback(() => {
     const get = async <T,>(path: string): Promise<T> => {
@@ -97,10 +99,18 @@ export default function PricingPage() {
       }
       return (await res.json()) as T;
     };
-    Promise.all([get<Policy>("/api/v1/public/pricing-policy"), get<Plan[]>("/api/v1/public/plans")])
-      .then(([p, pl]) => {
+    Promise.all([
+      get<Policy>("/api/v1/public/pricing-policy"),
+      get<Plan[]>("/api/v1/public/plans"),
+      // 品牌（logo / 名称）—— 与落地页同一个来源，导航栏长得一模一样
+      get<{ product_name?: string; icon_url?: string }>("/api/v1/public/branding").catch(
+        (): { product_name?: string; icon_url?: string } => ({}),
+      ),
+    ])
+      .then(([p, pl, brand]) => {
         setPolicy(p);
         setPlans(Array.isArray(pl) ? pl : []);
+        setBrand(brand && brand.product_name ? brand : null);
         setState("ready");
       })
       .catch((ex) => {
@@ -382,7 +392,7 @@ export default function PricingPage() {
 
   return (
     <div className="portal portal-marketing pricing-page">
-      <PublicNav current="pricing" />
+      <PublicNav brand={brand} current="pricing" />
 
       {state === "loading" ? (
         <section className="land-price-section">

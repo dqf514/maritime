@@ -13,7 +13,7 @@
   --line:rgba(120,170,255,.14);--line2:rgba(120,170,255,.24);
   --txt:#e9f1fc;--muted:#93a7c4;--muted2:#6c81a3;
   --cyan:#3fd2f0;--cyan2:#2ea8ff;--gold:#e6b955;--gold2:#f2d38a;
-  --good:#4ade80;--bad:#f87171;--radius:16px;--maxw:1680px;--maxw-prose:860px;
+  --good:#4ade80;--bad:#f87171;--radius:16px;--maxw:1600px;--maxw-prose:860px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -46,13 +46,14 @@ a{color:inherit;text-decoration:none}
 }
 .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   background:rgba(5,12,24,.72);border-bottom:1px solid var(--line)}
-.nav-inner{max-width:var(--maxw);margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:28px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:inline-flex;align-items:center;gap:0.55rem;font-weight:700;font-size:1.05rem;color:var(--txt)}
 .brand-sub{font-size:11px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase}
-.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:1.15rem;font-size:14px;color:var(--muted)}
 .nav-links a{transition:color .2s}
 .nav-links a:hover{color:var(--cyan)}
-.nav-cta{padding:9px 20px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;
+.nav-links a.active{color:var(--cyan);font-weight:600}
+.nav-cta{padding:0.5rem 1.05rem;border-radius:10px;font-size:0.9rem;font-weight:600;white-space:nowrap;
   background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f;
   transition:transform .2s,box-shadow .2s}
 .nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(63,210,240,.35)}
@@ -181,11 +182,27 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
   .price-tables{grid-template-columns:1fr}
 }
 @media (max-width:860px){
-  .nav-links{display:none}
+  .nav-links{gap:0.9rem}
+  .nav-links a{font-size:13px}
   .wrap,.nav-inner{padding-left:20px;padding-right:20px}
   .price-card{padding:32px 24px 26px}
   section{padding:48px 0}
 }
+
+/* 本页目录条：导航之下的一行小节锚点（与应用内 intro.html 同一形态） */
+.nav-anchors{
+  display:flex;gap:26px;align-items:center;
+  max-width:var(--maxw);margin:0 auto;padding:9px 40px 11px;
+  font-size:13.5px;color:var(--muted2);
+  background:rgba(5,12,24,.55);
+  border-top:1px solid var(--line);
+  overflow-x:auto;white-space:nowrap;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.nav-anchors::-webkit-scrollbar{display:none}
+.nav-anchors a{transition:color .2s}
+.nav-anchors a:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -201,20 +218,22 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
         <path d="M15 20 L15 14 L25 14 L25 20" stroke="#e6b955" stroke-width="2" fill="none"/>
         <path d="M4 34 Q10 32 14 34 T24 34 T36 34" stroke="#2ea8ff" stroke-width="1.6" fill="none" opacity=".7"/>
       </svg>
-      <span>
-        <span class="en">MariOS</span><br>
-        <span class="brand-sub">航运商业操作系统</span>
-      </span>
+      <span class="en">MariOS</span>
     </a>
     <div class="nav-links">
-      <a href="index.html">产品介绍</a>
-      <a href="#subscription">订阅价格</a>
-      <a href="#services">实施与服务</a>
-      <a href="#onpremise">私有化部署</a>
-      <a href="#trial">试用与售后</a>
-      <a href="#faq">常见问题</a>
+      <a href="index.html">首页</a>
+      <a href="index-customer.html">产品介绍</a>
+      <a href="pricing.html" class="active">价格</a>
+      <a href="https://marios.cn/manual">操作手册</a>
     </div>
-    <a class="nav-cta" href="#apply">申请开通</a>
+    <a class="nav-cta" href="https://marios.cn/login">登录</a>
+  </div>
+  <div class="nav-anchors">
+    <a href="#subscription">订阅价格</a>
+    <a href="#services">实施与服务</a>
+    <a href="#onpremise">私有化部署</a>
+    <a href="#trial">试用与售后</a>
+    <a href="#faq">常见问题</a>
   </div>
 </nav>
 
