@@ -441,6 +441,11 @@
   font-size: 1.08rem;
   line-height: 1.65;
 }
+.login-brand-links {
+  display: flex;
+  gap: 1.6rem;
+  flex-wrap: wrap;
+}
 .login-brand-intro {
   display: inline-block;
   margin-top: 1.4rem;

@@ -335,9 +335,14 @@ export default function LoginPage() {
             <p className="login-brand-tagline">
               {t("login.brand_tagline", "把 Excel、邮件和计算器，变成一个为航运生意而生的系统")}
             </p>
-            <a className="login-brand-intro" href="/intro.html">
-              {t("portal.cta_intro", "了解详情")} →
-            </a>
+            <div className="login-brand-links">
+              <a className="login-brand-intro" href="/intro.html">
+                {t("portal.cta_intro", "了解详情")} →
+              </a>
+              <a className="login-brand-intro" href="/pricing">
+                {t("portal.nav_pricing", { en: "Pricing", zh: "价格" })} →
+              </a>
+            </div>
           </div>
           <svg className="login-brand-waves" viewBox="0 0 480 220" fill="none" aria-hidden>
             <path d="M-20 150 Q60 132 120 150 T260 150 T400 150 T540 150" stroke="#2ea8ff" strokeWidth="2" opacity=".45" />

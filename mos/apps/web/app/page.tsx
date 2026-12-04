@@ -154,6 +154,9 @@ export default function PortalPage() {
             <a className="btn land-btn land-btn-ghost" href="/intro.html">
               {t("portal.cta_intro", "Learn more")}
             </a>
+            <Link href="/pricing" className="btn land-btn land-btn-ghost">
+              {t("portal.cta_pricing", { en: "See pricing", zh: "查看价格" })}
+            </Link>
           </div>
         </div>
       </section>
@@ -207,6 +210,7 @@ export default function PortalPage() {
         </span>
         <span className="land-foot-links">
           <a href="/intro.html">{t("portal.cta_intro", { en: "Learn more", zh: "了解详情" })}</a>
+          <Link href="/pricing">{t("portal.nav_pricing", { en: "Pricing", zh: "价格" })}</Link>
           <a href="/manual">{t("portal.nav_manual", { en: "User manual", zh: "操作手册" })}</a>
           <Link href="/login">{t("portal.cta_signin", { en: "Sign in →", zh: "登录 →" })}</Link>
         </span>

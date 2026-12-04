@@ -6,14 +6,15 @@ import { assetUrl } from "@/lib/api";
 
 type PublicNavProps = {
   brand?: { product_name?: string; icon_url?: string } | null;
-  current?: "home" | "intro" | "manual";
+  current?: "home" | "intro" | "pricing" | "manual";
   compact?: boolean;
 };
 
-// 公开面导航链接集——落地页 / 介绍页 / 手册 / 登录必须完全一致
+// 公开面导航链接集——落地页 / 介绍页 / 价格页 / 手册 / 登录必须完全一致
 const LINKS = [
   { id: "home" as const, href: "/", key: "portal.nav_home", fallback: { en: "Home", zh: "首页" } },
   { id: "intro" as const, href: "/intro.html", key: "portal.nav_intro", fallback: { en: "Product tour", zh: "产品介绍" } },
+  { id: "pricing" as const, href: "/pricing", key: "portal.nav_pricing", fallback: { en: "Pricing", zh: "价格" } },
   { id: "manual" as const, href: "/manual", key: "portal.nav_manual", fallback: { en: "User manual", zh: "操作手册" } },
 ];
 
