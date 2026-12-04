@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>价格体系 — MariOS | 航运商业操作系统</title>
+<meta name="description" content="MariOS 价格体系：按用户订阅 8,000 元/用户/年，3 用户起售，全部功能开放；实施费 3 万；私有化部署 50 万起。含试用、退款与开票说明。">
+<style>
+:root{
+  --bg:#050c18;--bg2:#081226;--bg3:#0a1830;--panel:#0c1a33;--panel2:#0e2040;
+  --line:rgba(120,170,255,.14);--line2:rgba(120,170,255,.24);
+  --txt:#e9f1fc;--muted:#93a7c4;--muted2:#6c81a3;
+  --cyan:#3fd2f0;--cyan2:#2ea8ff;--gold:#e6b955;--gold2:#f2d38a;
+  --good:#4ade80;--bad:#f87171;--radius:16px;--maxw:1680px;--maxw-prose:860px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+  line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:rgba(63,210,240,.28)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 40px}
+.en{font-family:"Segoe UI",system-ui,sans-serif;letter-spacing:.02em}
+.bg-glow{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 12% -6%, rgba(46,168,255,.14), transparent 60%),
+    radial-gradient(800px 500px at 88% 4%, rgba(63,210,240,.10), transparent 60%),
+    radial-gradient(1000px 700px at 50% 110%, rgba(20,60,130,.25), transparent 65%),
+    var(--bg);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(120,170,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,170,255,.05) 1px, transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(5,12,24,.72);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px}
+.brand-sub{font-size:11px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--cyan)}
+.nav-cta{padding:9px 20px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;
+  background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f;
+  transition:transform .2s,box-shadow .2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(63,210,240,.35)}
+header.hero{padding:72px 0 24px}
+.sec-head{max-width:var(--maxw-prose);margin:0 auto 52px;text-align:center}
+.sec-kicker{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:14px}
+.sec-kicker .en{color:var(--muted2)}
+h1{font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.2;margin-bottom:16px}
+h2.sec-title{font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1.25;margin-bottom:14px}
+.sec-desc{color:var(--muted);font-size:16.5px;max-width:780px;margin:0 auto}
+section{padding:64px 0;scroll-margin-top:92px}
+.hero-price{
+  display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:26px 0 0;
+  padding:12px 20px;border-radius:14px;border:1px solid rgba(230,185,85,.28);background:rgba(230,185,85,.07);
+  font-size:14.5px;color:var(--muted);
+}
+.hero-price b{color:var(--gold2);font-weight:700;font-size:19px}
+.hero-price .sep{width:1px;height:14px;background:rgba(230,185,85,.3);align-self:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 28px;border-radius:12px;
+  font-size:15px;font-weight:600;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.btn-primary{background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f;box-shadow:0 8px 30px rgba(46,168,255,.28)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(63,210,240,.4)}
+.btn-ghost{border:1px solid var(--line2);color:var(--txt);background:rgba(12,26,51,.5)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.cta-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:24px;align-items:stretch;margin-bottom:44px}
+.price-card{position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--panel),var(--bg3));border:1px solid var(--line);
+  border-radius:20px;padding:36px 32px 30px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.price-card:hover{transform:translateY(-4px);box-shadow:0 22px 60px rgba(10,50,110,.32)}
+.price-card.is-rec{border-color:rgba(63,210,240,.45);box-shadow:0 0 0 1px rgba(63,210,240,.14),0 22px 70px rgba(20,80,160,.26)}
+.price-card.is-prem{border-color:rgba(230,185,85,.38)}
+.price-flag{position:absolute;top:-13px;left:32px;padding:5px 14px;border-radius:999px;font-size:11.5px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
+  background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f}
+.price-flag.gold{background:linear-gradient(135deg,#c99a35,var(--gold2));color:#241703}
+.price-name{font-size:19px;font-weight:700}
+.price-en{font-size:11.5px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.price-for{font-size:13px;color:var(--muted2)}
+.price-amount{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;flex-wrap:wrap}
+.price-cur{font-size:20px;font-weight:700;color:var(--gold)}
+.price-num{font-size:clamp(38px,3.2vw,50px);font-weight:800;line-height:1;letter-spacing:-.01em;
+  background:linear-gradient(120deg,#cdeeff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.price-num.gold{background:linear-gradient(120deg,#f6dfa8,var(--gold));-webkit-background-clip:text;background-clip:text}
+.price-num.plain{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--txt);font-size:clamp(26px,2.3vw,36px)}
+.price-unit{font-size:14px;color:var(--muted)}
+.price-note{font-size:13px;color:var(--muted2);min-height:20px}
+.price-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin:26px 0 28px}
+.price-list li{display:flex;gap:11px;font-size:14px;color:var(--muted);line-height:1.55}
+.price-list li svg{flex:none;margin-top:3px}
+.price-list li b{color:var(--txt);font-weight:600}
+.price-foot{margin-top:auto}
+.price-foot .btn{width:100%}
+.price-foot small{display:block;margin-top:12px;font-size:12.5px;color:var(--muted2);text-align:center}
+.price-tables{display:grid;grid-template-columns:1.08fr .92fr;gap:26px;margin-bottom:44px;align-items:start}
+.ptable-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--panel),var(--bg3))}
+.ptable-head{padding:24px 26px 18px;border-bottom:1px solid var(--line)}
+.ptable-head h3{font-size:17px;margin-bottom:5px}
+.ptable-head p{font-size:13px;color:var(--muted2);line-height:1.5}
+.ptable-scroll{overflow-x:auto}
+.ptable{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.ptable th,.ptable td{padding:14px 20px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.ptable thead th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:700;
+  background:rgba(8,18,38,.6);white-space:nowrap}
+.ptable tbody tr:last-child td{border-bottom:none}
+.ptable tbody tr:hover td{background:rgba(63,210,240,.035)}
+.ptable td:first-child{color:var(--txt)}
+.ptable .cell-num{font-variant-numeric:tabular-nums;color:var(--gold2);font-weight:600;white-space:nowrap}
+.ptable .yes{color:var(--good);font-weight:600}
+.ptable .dash{color:var(--muted2)}
+.ptable-foot{padding:16px 26px 20px;font-size:12.5px;color:var(--muted2);line-height:1.7;border-top:1px solid var(--line)}
+.ptable-foot b{color:var(--muted);font-weight:600}
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px;margin-bottom:44px}
+.rule-card{border:1px solid var(--line);border-radius:14px;background:rgba(12,26,51,.55);padding:22px 24px}
+.rule-card h3{font-size:16px;margin-bottom:8px;color:var(--txt)}
+.rule-card p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.rule-card b{color:var(--txt)}
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:16px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:rgba(12,26,51,.55);padding:0 22px;
+  transition:border-color .2s,background .2s}
+.faq details[open]{border-color:rgba(63,210,240,.35);background:rgba(14,32,64,.6)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-size:15px;font-weight:600;color:var(--txt);
+  display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--cyan);font-size:22px;font-weight:400;line-height:1;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{padding:0 0 18px;font-size:14px;color:var(--muted);line-height:1.75}
+.faq p b{color:var(--txt);font-weight:600}
+.apply-card{border:1px solid var(--line2);border-radius:20px;padding:38px 34px;
+  background:linear-gradient(180deg,var(--panel2),var(--bg3));text-align:center;max-width:900px;margin:0 auto}
+.apply-card h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;margin-bottom:14px}
+.apply-card p{color:var(--muted);font-size:15.5px;max-width:640px;margin:0 auto 26px}
+.apply-note{margin-top:22px;font-size:13px;color:var(--muted2)}
+footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
+.foot-inner{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.foot-brand{max-width:340px}
+.foot-brand p{font-size:13px;color:var(--muted2);margin-top:12px;line-height:1.7}
+.foot-cols{display:flex;gap:64px;flex-wrap:wrap}
+.foot-col h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);margin-bottom:14px}
+.foot-col a,.foot-col span{display:block;font-size:14px;color:var(--muted);margin-bottom:9px;transition:color .2s}
+.foot-col a:hover{color:var(--cyan)}
+.foot-copy{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted2);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media (max-width:1020px){
+  .price-tables{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .wrap,.nav-inner{padding-left:20px;padding-right:20px}
+  .price-card{padding:32px 24px 26px}
+  section{padding:48px 0}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="#0c1a33" stroke="rgba(120,170,255,.3)"/>
+        <path d="M6 26 L14 26 L16 20 L24 20 L26 26 L34 26 L31 31 L9 31 Z" fill="#3fd2f0" opacity=".9"/>
+        <path d="M15 20 L15 14 L25 14 L25 20" stroke="#e6b955" stroke-width="2" fill="none"/>
+        <path d="M4 34 Q10 32 14 34 T24 34 T36 34" stroke="#2ea8ff" stroke-width="1.6" fill="none" opacity=".7"/>
+      </svg>
+      <span>
+        <span class="en">MariOS</span><br>
+        <span class="brand-sub">航运商业操作系统</span>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">产品介绍</a>
+      <a href="#subscription">订阅价格</a>
+      <a href="#services">实施与服务</a>
+      <a href="#onpremise">私有化部署</a>
+      <a href="#trial">试用与售后</a>
+      <a href="#faq">常见问题</a>
+    </div>
+    <a class="nav-cta" href="#apply">申请开通</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:0">
+      <div class="sec-kicker">价格体系 <span class="en">/ Pricing</span></div>
+      <h1>按用户订阅，功能全开</h1>
+      <p class="sec-desc">
+        不拆模块、不设"加钱解锁"：付费用户全部功能可用。一个可登录账号算一个用户，3 个用户起售。
+        价格以本页为准 —— 页面没写的，我们不开口。
+      </p>
+      <div class="hero-price">
+        <span><b>8,000 元</b> / 用户 / 年</span>
+        <span class="sep"></span>
+        <span>3 用户起售</span>
+        <span class="sep"></span>
+        <span>首年含实施与 2 场培训</span>
+        <span class="sep"></span>
+        <span>3 年以上 95 折</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 订阅价格 ============ -->
+<section id="subscription">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">订阅价格 <span class="en">/ Subscription</span></div>
+      <h2 class="sec-title">三档版本，一套功能</h2>
+      <p class="sec-desc">版本之间的差别只在部署形态与支持等级 —— 功能本身不打折。</p>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-card is-rec">
+        <span class="price-flag">最常选 · Most Popular</span>
+        <div class="price-name">标准版</div>
+        <div class="price-en">Standard · Cloud</div>
+        <div class="price-for">云端多租户隔离，年付，按签约人数</div>
+        <div class="price-amount">
+          <span class="price-cur">¥</span>
+          <span class="price-num">8,000</span>
+          <span class="price-unit">/ 用户 / 年</span>
+        </div>
+        <div class="price-note">3 用户起 · 3 用户首年合计 ¥54,000（订阅 24,000 + 实施 30,000）</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>全部功能开放</b>：估算与 TCE、合同与条款、执行跟踪、装卸时间与滞期速遣、单证、发票结算、分析、风控、MariAI、导出</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一个可登录账号算一个用户，只读账号同样占数</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>首年含 2 场培训与基础数据导入</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>续费按签约价</b>，涨价只对新单生效</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3 年以上签约 95 折</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>数据可随时导出，不做数据锁定</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-primary" href="#apply">申请开通</a>
+          <small>可先申请 90 天免费试用（1 个用户，用自己的数据）</small>
+        </div>
+      </div>
+
+      <div class="price-card is-prem">
+        <span class="price-flag gold">旗舰 · On-Premise</span>
+        <div class="price-name">私有化部署</div>
+        <div class="price-en">Private Deployment</div>
+        <div class="price-for">部署到客户机房或专属云，按项目报价</div>
+        <div class="price-amount">
+          <span class="price-cur">¥</span>
+          <span class="price-num gold">500,000</span>
+          <span class="price-unit">起（实施）</span>
+        </div>
+        <div class="price-note">年维护 20%（¥100,000 / 年）；或私有化年费 ¥250,000 / 年起</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>实施 ¥500,000 起</b>，含部署、实施与基础对接</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>年维护费为实施费的 20%，含版本升级与安全补丁</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>或选私有化年费 ¥250,000 / 年起（不含实施）</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>数据按客户 IT 要求部署，不出内网</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可加专属 SLA + 客户成功 ¥80,000 / 年起</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可签采购合同与保密协议（NDA）</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-ghost" href="#apply">索取实施报价</a>
+          <small>报价随船队规模、部署环境与对接范围确定</small>
+        </div>
+      </div>
+
+      <div class="price-card">
+        <div class="price-name">AI 能力（MariAI）</div>
+        <div class="price-en">Bring Your Own Model</div>
+        <div class="price-for">已包含在标准版与私有化版内</div>
+        <div class="price-amount"><span class="price-num plain">含在版本内</span></div>
+        <div class="price-note">模型由客户自备，不额外收费</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>MariAI 属于全功能之一</b>，付费即包含</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>模型自备</b>：本地部署（兼容 OpenAI 协议的服务）或自有 API Key</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>我们提供接入方案、提示词模板与场景调优建议</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>不按 Token 计费、不做平台抽成</b></span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>私有化场景优先本地部署模型，数据不出内网</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>不用 AI 也不缺功能：核心链路完全不依赖大模型</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-ghost" href="#apply">索取接入建议</a>
+          <small>我们不销售模型，也不代收任何模型费用</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="price-tables">
+      <div class="ptable-card">
+        <div class="ptable-head">
+          <h3>用户数阶梯</h3>
+          <p>量价公开，按签约时的账号数一次性结算。</p>
+        </div>
+        <div class="ptable-scroll">
+          <table class="ptable">
+            <thead>
+              <tr><th>用户数</th><th>单价（元 / 用户 / 年）</th><th>示例订阅年费</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3 – 9 人</td><td class="cell-num">8,000</td><td>3 人 = 24,000 元 / 年</td></tr>
+              <tr><td>10 – 29 人</td><td class="cell-num">7,200（9 折）</td><td>20 人 = 144,000 元 / 年</td></tr>
+              <tr><td>30 – 99 人</td><td class="cell-num">6,400（8 折）</td><td>40 人 = 256,000 元 / 年</td></tr>
+              <tr><td>100 人以上</td><td class="cell-num">5,600 起（单独谈）</td><td>按规模定制</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ptable-foot">
+          <b>计费规则</b>：年付；3 年以上签约 95 折。一个可登录账号算一个用户，只读账号同样占用户数；
+          不建议多人共用一个账号 —— 操作记录和权限会分不清。
+        </div>
+      </div>
+
+      <div class="ptable-card">
+        <div class="ptable-head">
+          <h3>试用与付费的差别</h3>
+          <p>免费的是试用，不是使用：demo 只做样例演示。</p>
+        </div>
+        <div class="ptable-scroll">
+          <table class="ptable">
+            <thead>
+              <tr><th>项目</th><th>公共 Demo</th><th>免费试用</th><th>付费用户</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>时长 / 人数</td><td>随时可看</td><td>90 天 · 1 用户</td><td>年付 · 3 用户起</td></tr>
+              <tr><td>功能</td><td class="yes">全部可看</td><td class="yes">全部可用</td><td class="yes">全部可用</td></tr>
+              <tr><td>导入自己的数据</td><td class="dash">不可</td><td class="yes">可</td><td class="yes">可</td></tr>
+              <tr><td>导出 Excel / PDF</td><td class="dash">不可</td><td class="yes">可</td><td class="yes">可</td></tr>
+              <tr><td>到期处理</td><td>—</td><td>转只读，数据保留 30 天，不自动扣费</td><td>按签约价续费</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 实施与服务 ============ -->
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">实施与可选服务 <span class="en">/ Services</span></div>
+      <h2 class="sec-title">实施单独计价，不做倒贴</h2>
+      <p class="sec-desc">SaaS 也要上线实施：把配置、导入和培训单独立项，报价不含水分，实施也不亏本。</p>
+    </div>
+
+    <div class="price-tables" style="grid-template-columns:1fr">
+      <div class="ptable-card">
+        <div class="ptable-scroll">
+          <table class="ptable">
+            <thead>
+              <tr><th>项目</th><th>价格</th><th>内容</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>首次实施费</td><td class="cell-num">¥30,000</td><td>初始化配置、基础数据导入、2 场培训</td></tr>
+              <tr><td>系统对接</td><td class="cell-num">¥4,000 / 人天</td><td>SSO、ERP、邮件系统等</td></tr>
+              <tr><td>历史数据迁移</td><td class="cell-num">¥30,000 起</td><td>Excel / 旧系统导入</td></tr>
+              <tr><td>培训</td><td class="cell-num">现场 ¥8,000 / 场；线上 ¥4,000 / 场</td><td>首年已含 2 场</td></tr>
+              <tr><td>独立租户</td><td class="cell-num">¥150,000 / 年起</td><td>云端专属环境，不与公共租户混用</td></tr>
+              <tr><td>专属 SLA + 客户成功</td><td class="cell-num">¥80,000 / 年起</td><td>响应时限、专属对接人、季度复盘</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ptable-foot">
+          <b>备注</b>：以上均为含税人民币价。正式报价、开票与合同流程以本页与商务确认为准。
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-grid">
+      <div class="rule-card">
+        <h3>计费周期</h3>
+        <p>年付；<b>3 年以上签约 95 折</b>。价格表为含税人民币价，开具增值税发票。</p>
+      </div>
+      <div class="rule-card">
+        <h3>席位定义</h3>
+        <p>一个可登录账号算一个用户，<b>只读账号同样占用户数</b>。不建议多人共用一个账号 —— 操作记录和权限会分不清。</p>
+      </div>
+      <div class="rule-card">
+        <h3>续费与涨价</h3>
+        <p><b>按签约价续费，不随新单价上调</b>；老客户不追溯涨价。涨价只对新单生效。</p>
+      </div>
+      <div class="rule-card">
+        <h3>退款</h3>
+        <p>付费后 <b>7 天内、未开票、未开始实施</b>可全额退款；已进入实施或已部署不退。</p>
+      </div>
+      <div class="rule-card">
+        <h3>发票与合同</h3>
+        <p>可开普票；企业采购可开专票、签合同。正式开通流程以本页为准。</p>
+      </div>
+      <div class="rule-card">
+        <h3>数据</h3>
+        <p>标准版为云端多租户隔离；<b>私有化按客户 IT 要求部署</b>，数据不出内网。全部数据可按标准格式导出。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 私有化 ============ -->
+<section id="onpremise">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">私有化部署 <span class="en">/ On-Premise</span></div>
+      <h2 class="sec-title">数据放自己服务器，两种付费方式</h2>
+      <p class="sec-desc">私有化不按用户价算，按项目实施报；范围包括部署、基础对接、迁移与培训。</p>
+    </div>
+    <div class="price-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))">
+      <div class="price-card is-prem">
+        <span class="price-flag gold">按项目实施</span>
+        <div class="price-name">实施 + 年维护</div>
+        <div class="price-en">Implementation + Maintenance</div>
+        <div class="price-amount">
+          <span class="price-cur">¥</span>
+          <span class="price-num gold">500,000</span>
+          <span class="price-unit">起</span>
+        </div>
+        <div class="price-note">年维护为实施费的 20% —— 500,000 对应 100,000 / 年</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>部署到客户机房或专属云，含实施与基础对接</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>年维护含版本升级、安全补丁与远程支持</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>数据不出内网，按客户 IT 要求部署</span></li>
+        </ul>
+        <div class="price-foot"><a class="btn btn-ghost" href="#apply">索取实施报价</a></div>
+      </div>
+      <div class="price-card">
+        <div class="price-name">私有化年费</div>
+        <div class="price-en">Private Annual License</div>
+        <div class="price-for">不含首次实施</div>
+        <div class="price-amount">
+          <span class="price-cur">¥</span>
+          <span class="price-num">250,000</span>
+          <span class="price-unit">/ 年起</span>
+        </div>
+        <div class="price-note">适合已有 IT 能力、能自行部署的客户</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>年度授权，含版本升级与技术支持</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>实施、迁移与培训另行计费（实施 50 万起 / 迁移 3 万起 / 培训 8 千一场）</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可加专属 SLA + 客户成功 8 万 / 年起</span></li>
+        </ul>
+        <div class="price-foot"><a class="btn btn-ghost" href="#apply">索取年费方案</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 试用与售后 ============ -->
+<section id="trial">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">试用与售后 <span class="en">/ Trial &amp; Service</span></div>
+      <h2 class="sec-title">先用起来，再决定</h2>
+      <p class="sec-desc">免费的是试用，不是使用：demo 只做样例演示，用自己的数据一律付费。</p>
+    </div>
+    <div class="rule-grid">
+      <div class="rule-card">
+        <h3>公共 Demo</h3>
+        <p>登录页 demo 账号 + 公共样例数据，可浏览全部功能；<b>不可导入、不可导出</b>。随时可看 —— 它是演示，不是试用。</p>
+      </div>
+      <div class="rule-card">
+        <h3>免费试用 90 天</h3>
+        <p><b>1 个用户、全部功能、可导入自己的数据</b>，需申请开通。到期转只读，数据保留 30 天，不自动续费。</p>
+      </div>
+      <div class="rule-card">
+        <h3>付费用户</h3>
+        <p>长期使用自己的数据，全部功能，可导出 Excel 与 PDF，完整权限体系与操作记录。</p>
+      </div>
+      <div class="rule-card">
+        <h3>退款</h3>
+        <p>付费后 7 天内、未开票、未开始实施可全额退款；已进入实施或已部署不退。</p>
+      </div>
+      <div class="rule-card">
+        <h3>发票</h3>
+        <p>可开普票；企业采购可开专票、签合同。</p>
+      </div>
+      <div class="rule-card">
+        <h3>数据</h3>
+        <p>标准版云端多租户隔离；私有化按客户 IT 要求部署。全部数据可按标准格式导出，不做数据锁定。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 常见问题 ============ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">常见问题 <span class="en">/ FAQ</span></div>
+      <h2 class="sec-title">签约前你大概会问这些</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq">
+        <details>
+          <summary>软件怎么收费？</summary>
+          <p>按用户数收，<b>8,000 一个用户一年，3 个用户起</b>；功能全开，不按模块另收。首次上线有实施费 3 万，含配置、数据导入和两场培训，<b>3 个用户首年一共 5.4 万</b>。私有化不按这个算，50 万起，按项目实施报。</p>
+        </details>
+        <details>
+          <summary>有没有便宜点 / 闲鱼价？</summary>
+          <p>价格按用户数统一报，闲鱼这边不收款也不另谈。10 个用户以上 7,200 一个，30 个以上 6,400，100 个以上 5,600 起 —— 这是明面上的量价。</p>
+        </details>
+        <details>
+          <summary>能不能只买一个模块？</summary>
+          <p>不拆模块，买用户就全部功能都能用。以前按模块算，客户老要纠结这个功能值不值，现在全开、按人头算，反而简单。</p>
+        </details>
+        <details>
+          <summary>我们就一两个人用，能不能买？</summary>
+          <p>标准版 3 个用户起。一两个人先用 demo 看流程，真要落地可以申请 90 天试用；确实要签再按 3 个用户起。</p>
+        </details>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>免费版和付费版差在哪？</summary>
+          <p>demo 是公共样例数据，能看能点，但不能存自己的数据、不能导出、也不能拉同事。免费试用 90 天，能用自己的数据、全功能；试用到期转只读。付费用户是长期用自己的数据、全部功能、能导 Excel 和 PDF，还有权限和操作记录。</p>
+        </details>
+        <details>
+          <summary>公司采购 / 能不能报销？</summary>
+          <p>可以开专票、签合同，按用户数和实施范围出正式报价。告诉我们大概几个人用、要不要私有化或者对接 ERP / 邮箱，商务出方案。</p>
+        </details>
+        <details>
+          <summary>AI 用谁的模型、要不要另外收费？</summary>
+          <p>MariAI 已经包含在版本里，不另收模块费；模型费用直接付给模型厂商（本地部署或自有 API Key），我们不代收、不抽成，只负责接入与调优。</p>
+        </details>
+        <details>
+          <summary>以后会不会涨价、续费多少？</summary>
+          <p>现价签的按原价续，不追溯老客户。后面功能多了可能调新单价格，已经签的不受影响。</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 申请开通 ============ -->
+<section id="apply">
+  <div class="wrap">
+    <div class="apply-card">
+      <h2>准备开通了吗？</h2>
+      <p>
+        告诉我们大概几个人用、要不要私有化、要不要对接 ERP / 邮箱 / SSO，
+        我们按正式口径出一份报价单。正式开通的流程以本页为准 —— 具体支付与合同方式由商务在报价时确认。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="mailto:contact@marios.example?subject=MariOS%20%E5%BC%80%E9%80%9A%E5%92%A8%E8%AF%A2">
+          申请开通 / 索取报价
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="index.html">先看产品介绍</a>
+      </div>
+      <p class="apply-note">
+        也可以先申请 <b>90 天免费试用</b>（1 个用户、全部功能、可导入自己的数据）—— 试用到期转只读，不会自动扣费。
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <a class="brand" href="index.html">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#0c1a33" stroke="rgba(120,170,255,.3)"/>
+            <path d="M6 26 L14 26 L16 20 L24 20 L26 26 L34 26 L31 31 L9 31 Z" fill="#3fd2f0" opacity=".9"/>
+            <path d="M15 20 L15 14 L25 14 L25 20" stroke="#e6b955" stroke-width="2" fill="none"/>
+            <path d="M4 34 Q10 32 14 34 T24 34 T36 34" stroke="#2ea8ff" stroke-width="1.6" fill="none" opacity=".7"/>
+          </svg>
+          <span><span class="en">MariOS</span><br><span class="brand-sub">航运商业操作系统</span></span>
+        </a>
+        <p>Commercial Voyage Management — 航次估算、租约、执行、滞期索赔、燃油与财务结算的一体化商业操作系统。</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>产品</h4>
+          <a href="index.html">产品介绍</a>
+          <a href="index.html#pricing">价格体系</a>
+          <a href="index.html#modules">产品能力</a>
+        </div>
+        <div class="foot-col">
+          <h4>商务</h4>
+          <span>商务合作：contact@marios.example</span>
+          <span>技术支持：support@marios.example</span>
+          <span>（占位信息，上线前替换）</span>
+        </div>
+      </div>
+    </div>
+    <div class="foot-copy">
+      <span>© 2026 MariOS. All rights reserved.</span>
+      <span>标准版 8,000 元 / 用户 / 年起 · 3 用户起订 · 实施费 30,000 · 私有化 500,000 起</span>
+      <span class="en">Estimate · Fixture · Execution · Demurrage · Bunker · Settlement</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

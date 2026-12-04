@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MariOS — 航运商业操作系统</title>
   <meta name="description" content="MariOS：面向船东、租家与船舶运营方的航运商业操作系统。把租船、操作与结算收进同一日常工作台。" />
@@ -10,11 +10,14 @@
       --sea-deep: #0a1628;
       --sea-mid: #123047;
       --foam: #e8f1f5;
+      --card: #ffffff;
       --ink: #0f1c28;
       --muted: #5a6e7d;
       --accent: #1a8a8a;
       --accent-soft: #2bb5b0;
       --line: rgba(255, 255, 255, 0.12);
+      --hair: rgba(15, 28, 40, 0.1);
+      --shell: 1600px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -24,8 +27,13 @@
       background: var(--foam);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .shell { max-width: var(--shell); margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 4rem); }
+
+    /* ---------- 首屏 ---------- */
     .hero {
       min-height: 100vh;
       min-height: 100dvh;
@@ -78,13 +86,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1.25rem 6vw;
+      padding: 1.25rem clamp(1.25rem, 4vw, 4rem);
     }
     .logo { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+    .top nav { display: flex; gap: 1.75rem; font-size: 0.9rem; }
     .top a.contact {
       font-size: 0.9rem;
       opacity: 0.85;
       border-bottom: 1px solid transparent;
+      white-space: nowrap;
     }
     .top a.contact:hover { opacity: 1; border-color: rgba(255,255,255,0.45); }
     .hero-main {
@@ -94,8 +104,10 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 2rem 6vw 4rem;
-      max-width: 920px;
+      padding: 2rem clamp(1.25rem, 4vw, 4rem) 5rem;
+      width: 100%;
+      max-width: var(--shell);
+      margin: 0 auto;
       animation: riseIn 0.8s cubic-bezier(0.2, 0, 0, 1) both;
     }
     .brand {
@@ -117,8 +129,24 @@
       font-size: 1rem;
       max-width: 36em;
       color: rgba(232, 241, 245, 0.72);
+      margin-bottom: 1.75rem;
+    }
+    .price-chip {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-self: flex-start;
+      padding: 0.7rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(43, 181, 176, 0.4);
+      background: rgba(43, 181, 176, 0.12);
+      font-size: 0.95rem;
+      color: rgba(232, 241, 245, 0.9);
       margin-bottom: 2rem;
     }
+    .price-chip b { color: #7fe3de; font-size: 1.2rem; }
+    .price-chip .sep { width: 1px; height: 0.9em; background: rgba(127, 227, 222, 0.4); align-self: center; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
     .btn {
       display: inline-flex;
@@ -140,22 +168,40 @@
       color: #f4f8fb;
       border: 1px solid var(--line);
     }
+    /* 浅色卡片上的次要按钮 —— 首屏那套白字描边在白底上会看不见 */
+    .plan .btn-ghost {
+      color: var(--ink);
+      border-color: rgba(15, 28, 40, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(15, 28, 40, 0.04);
+    }
+    .plan .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 正文 ---------- */
     main { background: var(--foam); }
     section {
-      padding: 4rem 6vw;
-      max-width: 900px;
+      padding: 4.5rem clamp(1.25rem, 4vw, 4rem);
+      max-width: var(--shell);
       margin: 0 auto;
+      scroll-margin-top: 5rem;
     }
     section h2 {
       font-size: clamp(1.4rem, 3vw, 1.75rem);
       letter-spacing: -0.02em;
       margin-bottom: 0.65rem;
     }
-    section .sub { color: var(--muted); max-width: 40em; margin-bottom: 1.75rem; }
+    section .sub { color: var(--muted); max-width: 46em; margin-bottom: 1.75rem; }
     .pillars {
       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px,100%),1fr));
       gap: 1.5rem;
       list-style: none;
+    }
+    .pillars li {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      padding: 1.6rem 1.5rem;
+      box-shadow: 0 10px 30px rgba(15, 28, 40, 0.05);
     }
     .pillars li strong {
       display: block;
@@ -164,8 +210,101 @@
       color: var(--sea-deep);
     }
     .pillars li p { font-size: 0.95rem; color: var(--muted); }
+
+    /* ---------- 价格 ---------- */
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px,100%),1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .plan {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 16px;
+      padding: 1.75rem 1.6rem 1.5rem;
+      box-shadow: 0 12px 34px rgba(15, 28, 40, 0.06);
+    }
+    .plan.is-rec { border-color: rgba(26, 138, 138, 0.55); box-shadow: 0 16px 44px rgba(26, 138, 138, 0.14); }
+    .plan-flag {
+      position: absolute;
+      top: -0.75rem;
+      left: 1.5rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: var(--accent-soft);
+      color: var(--sea-deep);
+    }
+    .plan h3 { font-size: 1.1rem; margin-bottom: 0.15rem; }
+    .plan .plan-en { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.9rem; }
+    .plan .amount { display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+    .plan .amount .num { font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 700; color: var(--sea-deep); line-height: 1.1; }
+    .plan .amount .unit { font-size: 0.9rem; color: var(--muted); }
+    .plan .amount .cur { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .plan .note { font-size: 0.85rem; color: var(--muted); min-height: 1.4em; }
+    .plan ul { list-style: none; margin: 1.35rem 0 1.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .plan li { position: relative; padding-left: 1.4rem; font-size: 0.92rem; color: var(--muted); }
+    .plan li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 2px;
+      background: var(--accent-soft);
+    }
+    .plan li b { color: var(--ink); font-weight: 600; }
+    .plan .btn { margin-top: auto; }
+    .price-foot { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 0.6rem; }
+
+    .tiers {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(15, 28, 40, 0.05);
+      font-size: 0.95rem;
+    }
+    .tiers th, .tiers td { padding: 0.85rem 1.1rem; text-align: left; border-bottom: 1px solid var(--hair); }
+    .tiers thead th { background: rgba(26, 138, 138, 0.08); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .tiers tbody tr:last-child td { border-bottom: none; }
+    .tiers .num-cell { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .faq { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px,100%),1fr)); gap: 1rem; }
+    .faq details {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 0 1.25rem;
+    }
+    .faq details[open] { border-color: rgba(26, 138, 138, 0.45); }
+    .faq summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 1rem 0;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; font-weight: 400; line-height: 1; }
+    .faq details[open] summary::after { content: "−"; }
+    .faq p { padding: 0 0 1rem; font-size: 0.92rem; color: var(--muted); }
+    .faq p b { color: var(--ink); }
+
     footer {
-      padding: 1.5rem 6vw 2rem;
+      padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 2rem;
       border-top: 1px solid rgba(15, 28, 40, 0.08);
       color: var(--muted);
       font-size: 0.85rem;
@@ -176,6 +315,10 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      html { scroll-behavior: auto; }
+    }
+    @media (max-width: 860px) {
+      .top nav { display: none; }
     }
   </style>
 </head>
@@ -183,7 +326,12 @@
   <header class="hero">
     <div class="top">
       <div class="logo">MariOS</div>
-      <a class="contact" href="#contact">联系我们</a>
+      <nav aria-label="主导航">
+        <a href="#why">为何选择</a>
+        <a href="#pricing">价格</a>
+        <a href="../pricing.html">价格明细</a>
+        <a href="#contact" class="contact">联系我们</a>
+      </nav>
     </div>
     <div class="hero-main">
       <h1 class="brand">Mari<em>OS</em></h1>
@@ -191,6 +339,15 @@
       <p class="lead">
         面向船东、租家、Operator 与船舶管理公司。把租船、操作与结算收进同一日常工作台，协作更清晰，责任更明确。
       </p>
+      <div class="price-chip">
+        <span><b>8,000 元</b> / 用户 / 年</span>
+        <span class="sep"></span>
+        <span>3 用户起订</span>
+        <span class="sep"></span>
+        <span>功能全开放</span>
+        <span class="sep"></span>
+        <span>AI 自带模型</span>
+      </div>
       <div class="cta-row">
         <a class="btn btn-primary" href="#contact">预约演示</a>
         <a class="btn btn-ghost" href="#why">了解更多</a>
@@ -218,17 +375,148 @@
       </ul>
     </section>
 
+    <section id="pricing" aria-labelledby="pricing-title">
+      <h2 id="pricing-title">价格体系</h2>
+      <p class="sub">
+        按实际使用人数付费，不按模块拆分 —— 付费用户全部功能可用，规模越大单价越低。首次上线有实施费，含初始化配置、基础数据导入与 2 场培训。
+      </p>
+
+      <div class="plans">
+        <article class="plan is-rec">
+          <span class="plan-flag">最常选</span>
+          <h3>标准版</h3>
+          <p class="plan-en">Standard · Cloud</p>
+          <p class="amount"><span class="cur">¥</span><span class="num">8,000</span><span class="unit">/ 用户 / 年</span></p>
+          <p class="note">3 用户起 · 3 用户首年合计 ¥54,000（订阅 24,000 + 实施 30,000）</p>
+          <ul>
+            <li><b>全部功能开放</b>：估算与 TCE、合同与条款、执行跟踪、装卸时间与滞期速遣、单证、发票结算、分析、风控、MariAI、导出</li>
+            <li>一个可登录账号算一个用户，只读账号同样占数</li>
+            <li>首年含 2 场培训与基础数据导入</li>
+            <li>续费按签约价，不随新单价上调</li>
+            <li>3 年以上签约 95 折</li>
+            <li>数据可随时导出，不做数据锁定</li>
+          </ul>
+          <a class="btn btn-primary" href="#contact">预约演示</a>
+          <p class="price-foot">可先申请 90 天免费试用（1 个用户，用自己的数据）</p>
+        </article>
+
+        <article class="plan">
+          <h3>私有化部署</h3>
+          <p class="plan-en">Private Deployment</p>
+          <p class="amount"><span class="cur">¥</span><span class="num">500,000</span><span class="unit">起（实施）</span></p>
+          <p class="note">年维护 20%（¥100,000 / 年）；或私有化年费 ¥250,000 / 年起</p>
+          <ul>
+            <li><b>实施 ¥500,000 起</b>，含部署、实施与基础对接</li>
+            <li>年维护费为实施费的 20%，含版本升级与安全补丁</li>
+            <li>或选私有化年费 ¥250,000 / 年起（不含实施）</li>
+            <li>数据按客户 IT 要求部署，不出内网</li>
+            <li>可加专属 SLA + 客户成功 ¥80,000 / 年起</li>
+            <li>可签采购合同与保密协议</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contact">索取实施报价</a>
+          <p class="price-foot">报价随船队规模、部署环境与对接范围确定</p>
+        </article>
+
+        <article class="plan">
+          <h3>AI 能力（MariAI）</h3>
+          <p class="plan-en">Bring Your Own Model</p>
+          <p class="amount"><span class="num">含在版本内</span></p>
+          <p class="note">模型由客户自备，不额外收费</p>
+          <ul>
+            <li><b>MariAI 属于全功能之一</b>，付费即包含</li>
+            <li><b>模型自备</b>：本地部署（兼容 OpenAI 协议的服务）或自有 API Key</li>
+            <li>我们提供接入方案、提示词模板与场景调优建议</li>
+            <li><b>不按 Token 计费、不做平台抽成</b></li>
+            <li>私有化场景优先本地部署模型，数据不出内网</li>
+            <li>不用 AI 也不缺功能：核心链路完全不依赖大模型</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contact">索取接入建议</a>
+          <p class="price-foot">我们不销售模型，也不代收任何模型费用</p>
+        </article>
+      </div>
+
+      <div class="tiers-wrap">
+        <table class="tiers">
+          <thead>
+            <tr>
+              <th>用户数</th>
+              <th>单价（元 / 用户 / 年）</th>
+              <th>示例订阅年费</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>3 – 9 人</td><td class="num-cell">8,000</td><td>3 人 = 24,000 元 / 年</td></tr>
+            <tr><td>10 – 29 人</td><td class="num-cell">7,200（9 折）</td><td>20 人 = 144,000 元 / 年</td></tr>
+            <tr><td>30 – 99 人</td><td class="num-cell">6,400（8 折）</td><td>40 人 = 256,000 元 / 年</td></tr>
+            <tr><td>100 人以上</td><td class="num-cell">5,600 起（单独谈）</td><td>按规模定制</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tiers-wrap" style="margin-top:1.5rem">
+        <table class="tiers">
+          <thead>
+            <tr>
+              <th>实施与可选服务</th>
+              <th>价格</th>
+              <th>内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>首次实施费</td><td class="num-cell">¥30,000</td><td>初始化配置、基础数据导入、2 场培训</td></tr>
+            <tr><td>系统对接</td><td class="num-cell">¥4,000 / 人天</td><td>SSO、ERP、邮件系统等</td></tr>
+            <tr><td>历史数据迁移</td><td class="num-cell">¥30,000 起</td><td>Excel / 旧系统导入</td></tr>
+            <tr><td>培训</td><td class="num-cell">现场 ¥8,000 / 场；线上 ¥4,000 / 场</td><td>首年已含 2 场</td></tr>
+            <tr><td>独立租户</td><td class="num-cell">¥150,000 / 年起</td><td>云端专属环境，不与公共租户混用</td></tr>
+            <tr><td>专属 SLA + 客户成功</td><td class="num-cell">¥80,000 / 年起</td><td>响应时限、专属对接人、季度复盘</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>用户数到底怎么算？</summary>
+          <p>一个可登录账号算一个用户，<b>只读账号同样占用户数</b>。不建议多人共用一个账号 —— 操作记录和权限会分不清。</p>
+        </details>
+        <details>
+          <summary>能不能只买其中几个模块？</summary>
+          <p>不能，也不建议。MariOS 是模块化单体架构，模块之间共用同一套数据模型与状态机 —— 拆开卖会让链路断在半路。</p>
+        </details>
+        <details>
+          <summary>有免费试用吗？</summary>
+          <p>有：<b>90 天、1 个用户、全部功能、可导入自己的数据</b>，需申请开通。到期转只读，数据保留 30 天，不会自动扣费。</p>
+        </details>
+        <details>
+          <summary>AI 用谁的模型、谁付钱？</summary>
+          <p>用你自己的模型：本地部署或自有 API Key。平台不代收模型费用、不按 Token 计费、不做抽成。</p>
+        </details>
+        <details>
+          <summary>私有化部署怎么收费？</summary>
+          <p>实施 <b>¥500,000 起</b>（含部署、实施与基础对接），年维护费为实施费的 <b>20%</b>（¥100,000 / 年）；也可选私有化年费 ¥250,000 / 年起。</p>
+        </details>
+        <details>
+          <summary>退款与发票怎么算？</summary>
+          <p>付费后 7 天内、未开票、未开始实施可全额退款；已进入实施或已部署不退。可开普票，企业采购可开专票、签合同。</p>
+        </details>
+      </div>
+    </section>
+
     <section id="contact" aria-labelledby="cta-title">
       <h2 id="cta-title">准备看看真实流程了吗？</h2>
-      <p class="sub">我们可以按您的船型与组织规模安排演示，帮助团队快速了解是否适合日常使用。</p>
+      <p class="sub">
+        我们可以按您的船型与组织规模安排演示，帮助团队快速了解是否适合日常使用。<br />
+        <b>8,000 元 / 用户 / 年起，3 用户起订；3 用户首年合计 54,000 元（含实施费 30,000）。</b>
+      </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="mailto:sales@marios.example" style="background:var(--accent-soft);color:var(--sea-deep)">发送邮件咨询</a>
+        <a class="btn btn-primary" href="mailto:sales@marios.example">发送邮件咨询</a>
+        <a class="btn btn-ghost" href="#pricing">查看价格体系</a>
       </div>
     </section>
   </main>
 
   <footer>
     <div>© <span id="y"></span> MariOS</div>
+    <div>标准版 8,000 元 / 用户 / 年起 · 3 用户起订 · 实施费 30,000 · 私有化 500,000 起</div>
     <div>Commercial Voyage Management</div>
   </footer>
   <script>

@@ -222,7 +222,7 @@ h2.sec-title{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.25;m
 .mod-card li .gold{color:var(--gold)}
 
 /* ---------- 加固亮点 ---------- */
-.harden-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-bottom:26px}
+.harden-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px;margin-bottom:26px}
 .h-card{
   border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px;
   background:linear-gradient(180deg,var(--panel2),var(--bg3));
@@ -244,7 +244,7 @@ h2.sec-title{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.25;m
 
 /* ---------- 数字区 ---------- */
 .stats-sec{background:linear-gradient(180deg,transparent,rgba(10,24,48,.65) 18%,rgba(10,24,48,.65) 82%,transparent)}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:22px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:22px}
 .stat-card{
   border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;
   background:linear-gradient(180deg,var(--panel),var(--bg3));
@@ -287,7 +287,7 @@ h2.sec-title{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.25;m
   background:linear-gradient(145deg,rgba(63,210,240,.14),rgba(46,168,255,.06));border:1px solid rgba(63,210,240,.25)}
 
 /* ---------- 适用对象 ---------- */
-.who-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:22px}
 .who-card{
   border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;
   background:linear-gradient(180deg,var(--panel),var(--bg3));
@@ -307,13 +307,13 @@ h2.sec-title{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.25;m
 .who-card li b{color:var(--txt);font-weight:600}
 
 /* ---------- 价格体系 ---------- */
-.price-lede{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:38px}
+.price-lede{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;margin-bottom:38px}
 .lede-item{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;
   border:1px solid var(--line);border-radius:14px;background:rgba(12,26,51,.5)}
 .lede-item b{display:block;font-size:15px;color:var(--txt);margin-bottom:4px}
 .lede-item span{font-size:13.5px;color:var(--muted);line-height:1.55}
 
-.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:24px;align-items:stretch;margin-bottom:56px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:24px;align-items:stretch;margin-bottom:56px}
 .price-card{
   position:relative;display:flex;flex-direction:column;
   background:linear-gradient(180deg,var(--panel),var(--bg3));
@@ -369,7 +369,7 @@ h2.sec-title{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.25;m
 .ptable .yes{color:var(--good);font-weight:600}
 .ptable .dash{color:var(--muted2)}
 
-.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:16px}
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:16px}
 .faq details{border:1px solid var(--line);border-radius:14px;background:rgba(12,26,51,.55);
   padding:0 22px;transition:border-color .2s,background .2s}
 .faq details[open]{border-color:rgba(63,210,240,.35);background:rgba(14,32,64,.6)}
@@ -458,6 +458,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
       <a href="#loop">全链路闭环</a>
       <a href="#modules">产品能力</a>
       <a href="#pricing">价格体系</a>
+      <a href="pricing.html">价格明细</a>
       <a href="#hardening">工程加固</a>
       <a href="#stats">平台数据</a>
       <a href="#deploy">部署集成</a>
@@ -485,7 +486,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
         <span class="sep"></span>
         <span>3 用户起订</span>
         <span class="sep"></span>
-        <span>所有模块不限功能</span>
+        <span>功能全开</span>
         <span class="sep"></span>
         <span>AI 自带模型</span>
       </div>
@@ -1303,10 +1304,10 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="sec-kicker">价格体系 <span class="en">/ Pricing</span></div>
-      <h2 class="sec-title">按用户订阅，模块全开放</h2>
+      <h2 class="sec-title">按用户订阅，功能全开</h2>
       <p class="sec-desc">
-        不按模块拆分、不做功能阉割 —— 你买到的是<b style="color:var(--txt)">完整的 MariOS</b>，
-        按实际使用人数付费，规模越大单价越低。
+        不拆模块、不设"加钱解锁"：<b style="color:var(--txt)">付费用户全部功能可用</b>。
+        一个可登录账号算一个用户，3 个用户起售；首次上线有实施费，含初始化配置、基础数据导入与 2 场培训。
       </p>
     </div>
 
@@ -1317,17 +1318,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.6" stroke="#3fd2f0" stroke-width="1.6"/><path d="M12 7.6v4.6l3 3" stroke="#e6b955" stroke-width="1.7" stroke-linecap="round"/></svg>
         </div>
         <div>
-          <b>按人计费，不按模块计费</b>
-          <span>所有业务模块对所有用户开放，不做「基础版 / 专业版」的功能切分。</span>
-        </div>
-      </div>
-      <div class="lede-item">
-        <div class="who-ico">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 18V9.5L12 5l8 4.5V18" stroke="#3fd2f0" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 18h18" stroke="#3fd2f0" stroke-width="1.6" stroke-linecap="round"/><path d="M10 18v-5h4v5" stroke="#e6b955" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        </div>
-        <div>
-          <b>3 用户起订</b>
-          <span>最小起订 3 个账号（24,000 元/年），适合先跑起来、再按团队扩。</span>
+          <b>按人头计价，不拆模块</b>
+          <span>一个可登录账号算一个用户（只读账号同样占数），付费后全部功能可用，没有"加钱解锁"。</span>
         </div>
       </div>
       <div class="lede-item">
@@ -1335,8 +1327,17 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="6" width="17" height="13" rx="3" stroke="#3fd2f0" stroke-width="1.6"/><path d="M8.5 11h7M8.5 15h4.5" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round"/><path d="M12 19v2.4" stroke="#3fd2f0" stroke-width="1.6" stroke-linecap="round"/></svg>
         </div>
         <div>
-          <b>AI 用你自己的模型</b>
-          <span>本地部署或自有 API Key，我们负责接入与调优建议，不代收模型费用。</span>
+          <b>3 用户起 + 实施费 3 万</b>
+          <span>标准版 3 用户首年合计 ¥54,000（订阅 24,000 + 实施 30,000）；3 年以上签约 95 折。</span>
+        </div>
+      </div>
+      <div class="lede-item">
+        <div class="who-ico">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6.2v6.1c0 4.4-3.3 7.5-8 9.1-4.7-1.6-8-4.7-8-9.1V6.2l8-3.4Z" stroke="#3fd2f0" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.8 12.1 11 14.4l4.6-5" stroke="#e6b955" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <b>免费的是试用，不是使用</b>
+          <span>登录页 demo 是公共样例数据，可浏览全部功能但不可导入、不可导出；用自己的数据一律付费。</span>
         </div>
       </div>
     </div>
@@ -1344,42 +1345,42 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
     <!-- 价格卡 -->
     <div class="price-grid">
 
-      <!-- 云端标准版 -->
+      <!-- 标准版 -->
       <div class="price-card is-rec reveal">
         <span class="price-flag">最常选 · Most Popular</span>
-        <div class="price-name">云端标准版</div>
-        <div class="price-en">Cloud Standard</div>
-        <div class="price-for">按使用人数订阅，年度合同</div>
+        <div class="price-name">标准版</div>
+        <div class="price-en">Standard · Cloud</div>
+        <div class="price-for">云端多租户隔离，年付，按签约人数</div>
         <div class="price-amount">
           <span class="price-cur">¥</span>
           <span class="price-num">8,000</span>
           <span class="price-unit">/ 用户 / 年</span>
         </div>
-        <div class="price-note">3 用户起订 · 最低 24,000 元 / 年</div>
+        <div class="price-note">3 用户起 · 3 用户首年合计 ¥54,000（订阅 24,000 + 实施 30,000）</div>
         <ul class="price-list">
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span><b>全部 13 个模块</b>，不拆分、不限功能席位</span>
+            <span><b>全部功能开放</b>：估算与 TCE、合同与条款、执行跟踪、装卸时间与滞期速遣、单证、发票结算、分析、风控、MariAI、导出</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>多租户、角色与行级数据范围权限</span>
+            <span>一个可登录账号算一个用户，<b>只读账号同样占数</b></span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>计价与 Laytime <b>金样例回归保护</b>，结果可复现</span>
+            <span>首年含 <b>2 场培训</b>（现场或线上）与基础数据导入</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>全量操作审计留痕，数据可随时导出</span>
+            <span><b>续费按签约价</b>，不随新单价上调；涨价只对新单生效</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>云端托管、每日备份、版本自动升级</span>
+            <span>3 年以上签约 <b>95 折</b></span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>工作日 9:00–18:00 邮件 / 远程技术支持</span>
+            <span>数据可随时导出，不做数据锁定</span>
           </li>
         </ul>
         <div class="price-foot">
@@ -1387,7 +1388,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
             预约演示
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <small>可先开 3 用户试点，试点费用可抵扣首年</small>
+          <small>可先申请 90 天免费试用（1 个用户，用自己的数据）</small>
         </div>
       </div>
 
@@ -1396,31 +1397,33 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
         <span class="price-flag gold">旗舰 · On-Premise</span>
         <div class="price-name">私有化部署</div>
         <div class="price-en">Private Deployment</div>
-        <div class="price-for">部署到你的机房 / 专有云，另行报价</div>
+        <div class="price-for">部署到客户机房或专属云，按项目报价</div>
         <div class="price-amount">
-          <span class="price-num plain">另行报价</span>
+          <span class="price-cur">¥</span>
+          <span class="price-num gold">500,000</span>
+          <span class="price-unit">起（实施）</span>
         </div>
-        <div class="price-note">一次性软件授权 + 年度维护费</div>
+        <div class="price-note">年维护 20%（¥100,000 / 年）；或私有化年费 ¥250,000 / 年起</div>
         <ul class="price-list">
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span><b>数据不出内网</b>：自有服务器 / 专有云 / 信创环境</span>
+            <span><b>实施 ¥500,000 起</b>，含部署、实施与基础对接</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>开放 API / Webhook，支持与既有 ERP、OA 二次对接</span>
+            <span>年维护费 <b>实施费的 20%</b>（¥100,000 / 年），含版本升级与安全补丁</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>实施陪跑：历史数据迁移、账套初始化与培训</span>
+            <span>或选<b>私有化年费 ¥250,000 / 年起</b>（不含实施）</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>年度维护含版本升级、安全补丁与远程支持</span>
+            <span>数据按客户 IT 要求部署，<b>不出内网</b></span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>SLA 与响应等级可约定（工作日 / 7×24）</span>
+            <span>可加 <b>专属 SLA + 客户成功 ¥80,000 / 年起</b></span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e6b955" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e6b955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1428,60 +1431,60 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
           </li>
         </ul>
         <div class="price-foot">
-          <a class="btn btn-ghost" href="#contact">索取部署方案与报价</a>
-          <small>报价随船队规模、部署环境与实施范围确定</small>
+          <a class="btn btn-ghost" href="#contact">索取实施报价</a>
+          <small>报价随船队规模、部署环境与对接范围确定</small>
         </div>
       </div>
 
       <!-- AI 能力 -->
       <div class="price-card reveal">
-        <div class="price-name">AI 能力</div>
+        <div class="price-name">AI 能力（MariAI）</div>
         <div class="price-en">Bring Your Own Model</div>
-        <div class="price-for">可选增强项，随云端版或私有化版使用</div>
+        <div class="price-for">已包含在标准版与私有化版内</div>
         <div class="price-amount">
-          <span class="price-num plain">自带模型</span>
+          <span class="price-num plain">含在版本内</span>
         </div>
-        <div class="price-note">本地部署模型或自有 API Key，不额外计费</div>
+        <div class="price-note">模型由您自备，不额外收费</div>
         <ul class="price-list">
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span><b>本地部署模型</b>（兼容 OpenAI 协议的服务）或自有 API Key</span>
+            <span><b>MariAI 属于全功能之一</b>，付费即包含，不另收模块费</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>我们提供<b>接入方案、提示词模板与场景调优建议</b></span>
+            <span><b>模型自备</b>：本地部署（兼容 OpenAI 协议的服务）或自有 API Key</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>适用场景：估算复核、单据校验、文本生成、异常归因</span>
+            <span>我们提供接入方案、提示词模板与场景调优建议</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span><b>不按 Token 计费、不做平台抽成</b>，模型费用由你直接支付</span>
+            <span><b>不按 Token 计费、不做平台抽成</b>，模型费用由您直接支付</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>不接 AI 也不缺功能：<b>核心链路完全不依赖大模型</b></span>
+            <span>私有化场景优先<b>本地部署模型</b>，数据不出内网</span>
           </li>
           <li>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>私有化场景优先推荐<b>本地部署模型</b>，数据不出内网</span>
+            <span>不用 AI 也不缺功能：<b>核心链路完全不依赖大模型</b></span>
           </li>
         </ul>
         <div class="price-foot">
-          <a class="btn btn-ghost" href="#contact">索取 AI 接入建议</a>
+          <a class="btn btn-ghost" href="#contact">索取接入建议</a>
           <small>我们不销售模型，也不代收任何模型费用</small>
         </div>
       </div>
 
     </div>
 
-    <!-- 阶梯价 + 功能对比 -->
+    <!-- 量价阶梯 + 一次性与可选服务 -->
     <div class="price-tables">
       <div class="ptable-card reveal">
         <div class="ptable-head">
           <h3>用户数阶梯</h3>
-          <p>人数越多单价越低；年费一次性结算，续费价格锁定当年不变。</p>
+          <p>量价公开，按签约时的账号数一次性结算；续费按签约价，不随新单价上调。</p>
         </div>
         <div class="ptable-scroll">
           <table class="ptable">
@@ -1489,105 +1492,152 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
               <tr>
                 <th>用户数</th>
                 <th>单价（元 / 用户 / 年）</th>
-                <th>示例年费</th>
+                <th>示例订阅年费</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>3 – 10 人</td>
+                <td>3 – 9 人</td>
                 <td class="cell-num">8,000</td>
                 <td>3 人 = 24,000 元 / 年</td>
               </tr>
               <tr>
-                <td>11 – 25 人</td>
+                <td>10 – 29 人</td>
                 <td class="cell-num">7,200 <span style="color:var(--muted2);font-weight:400">（9 折）</span></td>
                 <td>20 人 = 144,000 元 / 年</td>
               </tr>
               <tr>
-                <td>26 – 50 人</td>
+                <td>30 – 99 人</td>
                 <td class="cell-num">6,400 <span style="color:var(--muted2);font-weight:400">（8 折）</span></td>
                 <td>40 人 = 256,000 元 / 年</td>
               </tr>
               <tr>
-                <td>51 人以上</td>
-                <td class="cell-num">面议</td>
-                <td>按规模定制，含专属客户成功经理</td>
+                <td>100 人以上</td>
+                <td class="cell-num">5,600 起（单独谈）</td>
+                <td>按规模定制</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="ptable-foot">
-          <b>备注</b>：上表为云端标准版年费，不含私有化部署的实施、迁移与第三方许可费用。
-          年费按签约账号数一次性结算，续费价格按当年合同锁定；实际用户数以拥有系统登录权限的账号数计。
+          <b>计费规则</b>：年付；3 年以上签约 95 折。一个可登录账号算一个用户，只读账号同样占用户数；
+          不建议多人共用一个账号 —— 操作记录和权限会分不清。
         </div>
       </div>
 
       <div class="ptable-card reveal">
         <div class="ptable-head">
-          <h3>版本能力对比</h3>
-          <p>三个版本共用同一套代码与数据模型，差异只在部署形态与支持等级。</p>
+          <h3>实施与可选服务</h3>
+          <p>实施单独计价：SaaS 也要上线实施，避免"低价签进来、实施倒贴"。</p>
         </div>
         <div class="ptable-scroll">
           <table class="ptable">
             <thead>
               <tr>
-                <th>能力</th>
-                <th>云端标准版</th>
-                <th>私有化部署</th>
-                <th>AI 接入</th>
+                <th>项目</th>
+                <th>价格</th>
+                <th>内容</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>全部 13 个业务模块</td>
-                <td class="yes">全开放</td>
-                <td class="yes">全开放</td>
-                <td class="dash">随主版本</td>
+                <td>首次实施费</td>
+                <td class="cell-num">¥30,000</td>
+                <td>初始化配置、基础数据导入、2 场培训</td>
               </tr>
               <tr>
-                <td>计价 / Laytime 金样例保护</td>
-                <td class="yes">✓</td>
-                <td class="yes">✓</td>
-                <td class="dash">—</td>
+                <td>系统对接</td>
+                <td class="cell-num">¥4,000 / 人天</td>
+                <td>SSO、ERP、邮件系统等</td>
               </tr>
               <tr>
-                <td>多租户 · 角色 · 数据范围</td>
-                <td class="yes">✓</td>
-                <td class="yes">✓</td>
-                <td class="dash">—</td>
+                <td>历史数据迁移</td>
+                <td class="cell-num">¥30,000 起</td>
+                <td>Excel / 旧系统导入</td>
               </tr>
               <tr>
-                <td>操作审计与数据导出</td>
-                <td class="yes">✓</td>
-                <td class="yes">✓</td>
-                <td class="dash">—</td>
+                <td>培训</td>
+                <td class="cell-num">现场 ¥8,000 / 场<br>线上 ¥4,000 / 场</td>
+                <td>首年已含 2 场</td>
               </tr>
               <tr>
-                <td>数据存放位置</td>
-                <td>云端托管</td>
-                <td>你的机房 / 专有云</td>
-                <td>取决于你的模型</td>
+                <td>独立租户</td>
+                <td class="cell-num">¥150,000 / 年起</td>
+                <td>云端专属环境，不与公共租户混用</td>
               </tr>
               <tr>
-                <td>版本升级</td>
-                <td>云端自动</td>
-                <td>年度维护窗口</td>
-                <td class="dash">—</td>
-              </tr>
-              <tr>
-                <td>技术支持</td>
-                <td>工作日 9:00–18:00</td>
-                <td>可约定 SLA</td>
-                <td>模型接入指导</td>
-              </tr>
-              <tr>
-                <td>大模型推理</td>
-                <td>自带 Key / 本地</td>
-                <td>本地部署优先</td>
-                <td class="yes">✓</td>
+                <td>专属 SLA + 客户成功</td>
+                <td class="cell-num">¥80,000 / 年起</td>
+                <td>响应时限、专属对接人、季度复盘</td>
               </tr>
             </tbody>
           </table>
+        </div>
+        <div class="ptable-foot">
+          <b>备注</b>：以上均为含税人民币价。正式报价、开票与合同流程以开通页与商务确认为准。
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo / 试用 / 付费 的差别 -->
+    <div class="sec-head reveal" style="margin-bottom:34px">
+      <div class="sec-kicker">三种状态 <span class="en">/ Demo · Trial · Paid</span></div>
+      <h2 class="sec-title">免费的是试用，不是使用</h2>
+      <p class="sec-desc">demo 只做样例演示，用自己的数据一律付费；试用到期转只读，不自动续费。</p>
+    </div>
+    <div class="price-grid" style="margin-bottom:56px">
+      <div class="price-card reveal">
+        <div class="price-name">公共 Demo</div>
+        <div class="price-en">Public Demo</div>
+        <div class="price-for">登录页 demo 账号，随时可看</div>
+        <div class="price-amount"><span class="price-num plain">随时可看</span></div>
+        <div class="price-note">只是演示，不是试用</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可浏览全部功能</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#f87171" stroke-width="1.5"/><path d="M7 7l6 6M13 7l-6 6" stroke="#f87171" stroke-width="1.5" stroke-linecap="round"/></svg><span><b>不可导入、不可导出</b></span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#f87171" stroke-width="1.5"/><path d="M7 7l6 6M13 7l-6 6" stroke="#f87171" stroke-width="1.5" stroke-linecap="round"/></svg><span>只有公共样例数据，不能存自己的数据</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-ghost" href="#top">打开 Demo</a>
+          <small>先在 Demo 里跑一遍流程</small>
+        </div>
+      </div>
+
+      <div class="price-card reveal">
+        <div class="price-name">免费试用</div>
+        <div class="price-en">90-Day Trial</div>
+        <div class="price-for">需申请开通，1 个用户</div>
+        <div class="price-amount"><span class="price-num plain">90 天</span></div>
+        <div class="price-note">到期转只读，数据保留 30 天，不自动续费</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>全部功能</b>，与付费版一致</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>可导入自己的数据</b>跑真实航次</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>到期转只读，<b>不会自动扣费</b></span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-primary" href="#contact">申请试用</a>
+          <small>用自己的历史航次跑一遍，账对得上再谈</small>
+        </div>
+      </div>
+
+      <div class="price-card is-rec reveal">
+        <div class="price-name">付费用户</div>
+        <div class="price-en">Paid</div>
+        <div class="price-for">按人数签年，约 3 用户起</div>
+        <div class="price-amount">
+          <span class="price-cur">¥</span>
+          <span class="price-num">8,000</span>
+          <span class="price-unit">/ 用户 / 年</span>
+        </div>
+        <div class="price-note">3 用户首年合计 ¥54,000（含实施费 30,000）</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>长期使用自己的数据，全部功能</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可导出 Excel / PDF</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>完整权限体系与操作记录</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-ghost" href="#contact">获取正式报价</a>
+          <small>可开普票；企业采购可开专票、签合同</small>
         </div>
       </div>
     </div>
@@ -1601,37 +1651,37 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
       <div class="faq reveal">
         <details>
           <summary>用户数到底怎么算？</summary>
-          <p>按<b>拥有系统登录权限的账号数</b>计算。离职或停用的账号随时释放；每季度可调整一次订阅人数，按剩余周期折算，多退少补。</p>
+          <p>一个可登录账号算一个用户，<b>只读账号同样占用户数</b>。不建议多人共用一个账号 —— 操作记录和权限会分不清。离职的账号可随时释放。</p>
         </details>
         <details>
           <summary>能不能只买其中几个模块？</summary>
-          <p>不能，也不建议。<b>MariOS 是模块化单体架构</b>，模块之间共用同一套数据模型与状态机 —— 拆开卖会让链路断在半路（估算出结果却开不出发票）。按用户付费、模块全开放，是这套架构最自然的收费方式。</p>
+          <p>不能，也不建议。MariOS 是模块化单体架构，模块之间共用同一套数据模型与状态机 —— 拆开卖会让链路断在半路（估算出结果却开不出发票）。买用户就全部功能可用，没有"加钱解锁"。</p>
+        </details>
+        <details>
+          <summary>有免费试用吗？</summary>
+          <p>有：<b>90 天、1 个用户、全部功能、可导入自己的数据</b>，需申请开通。到期转只读，数据保留 30 天，<b>不会自动扣费</b>。登录页的 demo 只是样例数据，不能当试用用。</p>
         </details>
         <details>
           <summary>AI 用谁的模型、谁付钱？</summary>
-          <p>用<b>你自己的模型</b>：本地部署（兼容 OpenAI 协议的服务即可）或自有 API Key。平台<b>不代收模型费用、不按 Token 计费、不做抽成</b>；我们负责接入方案、提示词模板与场景调优建议。</p>
-        </details>
-        <details>
-          <summary>不接 AI 会不会缺功能？</summary>
-          <p>不会。AI 是增强项：估算、租约、航次执行、滞期索赔、燃油、财务结算等<b>核心链路完全不依赖大模型</b>。AI 用来提效（复核、校验、生成、归因），不用来兜底业务正确性。</p>
+          <p>MariAI 已包含在付费版本里，不另收模块费；<b>模型费用由您直接支付</b> —— 本地部署或自有 API Key，我们不代收、不抽成，只负责接入与调优建议。</p>
         </details>
       </div>
       <div class="faq reveal">
         <details>
+          <summary>为什么还要收实施费？</summary>
+          <p>实施单独计价：SaaS 也要上线实施，含初始化配置、基础数据导入与 2 场培训。<b>3 用户首年合计 ¥54,000</b>（订阅 24,000 + 实施 30,000）。这样报价不含水分，实施也不倒贴。</p>
+        </details>
+        <details>
           <summary>私有化部署怎么收费？</summary>
-          <p>一次性<b>软件授权费</b> + <b>年度维护费</b>（版本升级、安全补丁、远程支持）；历史数据迁移、账套初始化与培训按实际工作量另计。具体报价随船队规模、部署环境与实施范围确定。</p>
+          <p>实施 <b>¥500,000 起</b>（含部署、实施与基础对接），年维护费为实施费的 <b>20%</b>（¥100,000 / 年）；也可以选<b>私有化年费 ¥250,000 / 年起</b>（不含实施）。数据按您的 IT 要求部署，不出内网。</p>
         </details>
         <details>
-          <summary>合同与付款方式？</summary>
-          <p>年度订阅合同，可签框架协议、对公转账、开具增值税专用发票；私有化可签采购合同与保密协议（NDA）。</p>
+          <summary>退款与发票怎么算？</summary>
+          <p>付费后 <b>7 天内、未开票、未开始实施</b>可全额退款；已进入实施或已部署不退。可开普票，企业采购可开专票、签合同。</p>
         </details>
         <details>
-          <summary>数据会不会被锁住？</summary>
-          <p>不会。全部业务数据可按标准格式导出（CSV / XLSX / XML），含单据、事件与审计日志，<b>不做数据锁定</b>。</p>
-        </details>
-        <details>
-          <summary>有试用吗？</summary>
-          <p>提供演示环境与 <b>2 周试点</b>：按 3 用户起订，试点期内产生的费用可抵扣首年。试点用你们自己的历史航次数据跑一遍，账对得上再谈长期。</p>
+          <summary>以后会涨价吗、续费怎么算？</summary>
+          <p>现价签的<b>按签约价续费，不追溯涨价</b>；后面功能多了只调整新单价格，已签的不受影响。3 年以上签约 95 折。</p>
         </details>
       </div>
     </div>
@@ -1645,7 +1695,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
     <h2 class="reveal">下一个航次，<br>让系统替你把关。</h2>
     <p class="reveal">
       无论是船东、租家、Operator 还是船舶管理公司，MariOS 都能在一个系统内完成从估算到结算的商业闭环。<br>
-      <b style="color:var(--gold2)">8,000 元 / 用户 / 年起，3 用户起订，所有模块全开放。</b>
+      <b style="color:var(--gold2)">8,000 元 / 用户 / 年起，3 用户起订；3 用户首年合计 54,000 元（含实施费 30,000）。</b>
     </p>
     <div class="hero-ctas reveal" style="justify-content:center">
       <a class="btn btn-primary" href="mailto:contact@marios.example">
@@ -1699,7 +1749,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
     </div>
     <div class="foot-copy">
       <span>© 2026 MariOS. All rights reserved.</span>
-      <span>云端标准版 8,000 元 / 用户 / 年起 · 3 用户起订 · 私有化部署另行报价</span>
+      <span>标准版 8,000 元 / 用户 / 年起 · 3 用户起订 · 实施费 30,000 · 私有化 500,000 起</span>
       <span class="en">Estimate · Fixture · Execution · Demurrage · Bunker · Settlement</span>
     </div>
   </div>
