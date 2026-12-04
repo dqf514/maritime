@@ -331,3 +331,93 @@ def test_public_plans_endpoint_is_the_single_truth(client):
     std = next(p for p in plans if p["code"] == "standard")
     assert std["price_per_seat"] == 8000 and std["min_seats"] == 3
     assert std["currency"] == "CNY"
+
+
+# ── 试用开通：绝不自动填平台管理员的账号密码 ─────────────────────────────
+def test_tenant_admin_email_cannot_be_platform_admin(client):
+    """客户租户的管理员**不能**是平台管理员本人。"""
+    hp = _platform(client)
+    r = client.post(
+        "/api/v1/platform/tenants",
+        headers=hp,
+        json={
+            "name": "Bad Co",
+            "code": "badco",
+            "admin_email": "ops@marios.platform",
+            "admin_name": "Owner",
+            "admin_password": "Passw0rd!23",
+        },
+    )
+    assert r.status_code == 400, r.text
+    assert r.json()["detail"]["code"] == "PLATFORM_ACCOUNT_REJECTED"
+
+
+def test_provision_trial_uses_applicant_account_without_password(client):
+    """开通试用：管理员是**申请人自己**、**没有口令**（走一次性邀请）。"""
+    hp = _platform(client)
+    req = client.post(
+        "/api/v1/public/service-requests",
+        json={
+            "kind": "trial",
+            "company": "Ocean Express",
+            "contact_name": "Lin",
+            "email": "lin@ocean.example",
+            "seats": 1,
+        },
+    )
+    assert req.status_code == 201, req.text
+    rid = req.json()["id"]
+
+    appr = client.patch(
+        f"/api/v1/platform/saas/service-requests/{rid}",
+        headers=hp,
+        json={"status": "approved"},
+    )
+    assert appr.status_code == 200, appr.text
+
+    prov = client.post(f"/api/v1/platform/saas/service-requests/{rid}/provision-trial", headers=hp)
+    assert prov.status_code == 200, prov.text
+    body = prov.json()
+    assert body["admin_email"] == "lin@ocean.example"
+    assert body["seats"] == 1
+    assert body["trial_end"], "试用应有到期日"
+    # 响应里**不得**出现任何口令
+    assert "password" not in str(body).lower()
+
+    # 管理员账号是申请人本人，且**没有口令**（status=invited，等邀请设置）
+    from uuid import UUID as _UUID
+
+    from sqlalchemy import select
+
+    from app.db import SessionLocal
+    from app.models import User
+
+    tenant_id = _UUID(str(body["tenant_id"]))
+    with SessionLocal() as db:
+        admin = db.scalar(
+            select(User).where(User.tenant_id == tenant_id, User.email == "lin@ocean.example")
+        )
+        assert admin is not None
+        assert admin.status == "invited"
+        assert not admin.password_hash, "试用管理员不应有初始口令"
+
+    # 申请人能登录试用（凭邀请设置的密码由邀请流程处理），此处只验接口契约
+    subs = client.get("/api/v1/public/pricing-policy")
+    assert subs.status_code == 200
+
+
+def test_provision_trial_rejects_platform_admin_account(client):
+    hp = _platform(client)
+    req = client.post(
+        "/api/v1/public/service-requests",
+        json={"kind": "trial", "email": "ops@marios.platform", "company": "X"},
+    )
+    rid = req.json()["id"]
+    client.patch(
+        f"/api/v1/platform/saas/service-requests/{rid}",
+        headers=hp,
+        json={"status": "approved"},
+    )
+    prov = client.post(f"/api/v1/platform/saas/service-requests/{rid}/provision-trial", headers=hp)
+    assert prov.status_code == 400, prov.text
+    assert prov.json()["detail"]["code"] == "PLATFORM_ACCOUNT_REJECTED"

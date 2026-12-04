@@ -548,6 +548,25 @@ class TenantCreate(BaseModel):
     admin_password: SetPassword = Field(min_length=8)
 
 
+def _is_platform_admin_email(db: Session, email: str) -> bool:
+    """这个邮箱是不是**平台管理员**的账号。
+
+    平台管理员的账号不能被拿去当客户租户（试用/正式开通）��管理员 ——
+    否则客户租户里就住着平台侧的账号，口令与权限都混在一起。
+    客户一律用自己的账号（无口令 + 一次性邀请）。
+    """
+    email = (email or "").strip().lower()
+    if not email:
+        return False
+    rows = db.execute(
+        select(User.email)
+        .join(UserRole, UserRole.user_id == User.id)
+        .join(Role, Role.id == UserRole.role_id)
+        .where(Role.code == "platform_admin")
+    ).all()
+    return email in {(e or "").strip().lower() for (e,) in rows}
+
+
 @router.get("/platform/tenants")
 def platform_list_tenants(auth: AuthContext = Depends(require_roles("platform_admin")), db: Session = Depends(get_db)):
     _ = auth
@@ -581,6 +600,17 @@ def platform_create_tenant(body: TenantCreate, auth: AuthContext = Depends(requi
     _ = auth
     if db.scalar(select(Tenant).where(Tenant.code == body.code)):
         raise HTTPException(409, detail={"code": "TENANT_EXISTS"})
+    admin_email = body.admin_email.strip().lower()
+    # 平台管理员的账号**不能**被拿去当客户租户的管理员 ——
+    # 试用/开通一律用**客户自己的**账号（无口令 + 一次性邀请）。
+    if _is_platform_admin_email(db, admin_email):
+        raise HTTPException(
+            400,
+            detail={
+                "code": "PLATFORM_ACCOUNT_REJECTED",
+                "message": "The platform administrator's account cannot be used as a tenant admin. Use the customer's own account.",
+            },
+        )
     tenant = Tenant(
         name=body.name,
         code=body.code,

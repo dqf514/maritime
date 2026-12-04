@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.models import Tenant
 from app.models_service_request import ServiceRequest
 from app.security import AuthContext, require_roles
 from app.services.ratelimit import rate_limit
@@ -131,6 +132,174 @@ def update_request(
         row.message = f"{row.message or ''}\n[平台备注] {body.note}".strip()
     db.commit()
     return {"id": str(row.id), "status": row.status, "handled_at": row.handled_at.isoformat()}
+
+
+@router.post("/platform/saas/service-requests/{request_id}/provision-trial")
+def provision_trial(
+    request_id: uuid.UUID,
+    auth: AuthContext = Depends(require_roles("platform_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """把一条**已批准的试用申请**开通成试用租户。
+
+    两条硬规矩（避免试用变成"平台管理员的账号"）：
+
+    1. **管理员账号 = 申请人自己的邮箱**，且**不设密码**（status=invited）——
+       我们只发一次性邀请链接，让客户自己设密码。**绝不**用平台管理员的
+       账号密码，也不生成一个"自动填好"的初始口令。
+    2. 平台管理员只是**触发**开通（点一下），租户里的管理员是申请人。
+    """
+    _ = auth
+    from app.models import Role, User, UserRole
+    from app.models_saas import SaaSPlan
+    from app.services.identity import create_challenge, send_mail
+    from app.config import get_settings
+
+    row = db.get(ServiceRequest, request_id)
+    if not row:
+        raise HTTPException(status_code=404, detail={"code": "REQUEST_NOT_FOUND"})
+    if row.status not in ("approved", "in_review"):
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "REQUEST_NOT_APPROVED", "status": row.status},
+        )
+    email = (row.email or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail={"code": "REQUEST_NO_EMAIL"})
+
+    # 平台管理员的账号**不能**被用作客户租户的管理员
+    platform_admin_emails = {
+        e.lower()
+        for (e,) in db.execute(
+            select(User.email)
+            .join(UserRole, UserRole.user_id == User.id)
+            .join(Role, Role.id == UserRole.role_id)
+            .where(Role.code == "platform_admin")
+        ).all()
+    }
+    if email in platform_admin_emails:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "PLATFORM_ACCOUNT_REJECTED",
+                "message": "The platform administrator's account cannot be used as a customer tenant admin.",
+            },
+        )
+
+    code = _unique_tenant_code(db, email, row.company)
+    tenant = Tenant(
+        name=(row.company or email.split("@")[0]),
+        code=code,
+        status="active",
+        profile_tier="M",
+        default_locale="en",
+        default_timezone="UTC",
+    )
+    db.add(tenant)
+    db.flush()
+
+    role_defs = [
+        ("tenant_admin", "Tenant Admin", {"*": True}),
+        ("chartering", "Chartering", {"estimate": True, "chartering": True}),
+        ("operations", "Operations", {"operations": True}),
+        ("finance", "Finance", {"finance": True}),
+        ("demurrage", "Demurrage", {"laytime": True, "claims": True}),
+        ("management", "Management", {"analytics": True, "twin": True}),
+        ("viewer", "Viewer", {"read": True}),
+    ]
+    role_map = {}
+    for rcode, rname, perms in role_defs:
+        r = Role(tenant_id=tenant.id, code=rcode, name=rname, permissions=perms)
+        db.add(r)
+        db.flush()
+        role_map[rcode] = r
+
+    # 管理员账号 = 申请人自己；**无口令**，走一次性邀请自己设密码
+    admin = User(
+        tenant_id=tenant.id,
+        email=email,
+        full_name=row.contact_name or email.split("@")[0],
+        status="invited",
+        password_hash=None,
+        locale="en",
+        timezone="UTC",
+    )
+    db.add(admin)
+    db.flush()
+    db.add(UserRole(user_id=admin.id, role_id=role_map["tenant_admin"].id))
+
+    # 90 天试用（1 个席位）—— 席位许可随订阅发给这位申请人
+    plan = db.scalar(select(SaaSPlan).where(SaaSPlan.code == "trial", SaaSPlan.status == "active"))
+    if plan is None:
+        raise HTTPException(status_code=500, detail={"code": "TRIAL_PLAN_MISSING"})
+    from app.routers.saas import _apply_plan_to_tenant
+
+    sub = _apply_plan_to_tenant(
+        db,
+        tenant_id=tenant.id,
+        plan=plan,
+        user_id=auth.user_id,
+        grant_quotas=False,
+        note=f"Trial provisioned from service request {row.id}",
+        seats=1,
+    )
+
+    # 一次性邀请（72 小时有效）—— 客户自己设密码
+    settings = get_settings()
+    challenge, raw = create_challenge(
+        db,
+        purpose="invite",
+        email=email,
+        tenant_id=tenant.id,
+        hours=72,
+        payload={"role_codes": ["tenant_admin"], "full_name": admin.full_name},
+    )
+    link = f"{settings.web_public_base.rstrip('/')}/login/accept-invite?token={raw}"
+    send_mail(
+        db,
+        to_email=email,
+        subject="Your MariOS trial is ready",
+        body=(
+            "Your 90-day MariOS trial is ready (1 user, all modules).\n"
+            f"Set your password here:\n{link}\n"
+            "The trial does not renew automatically — it becomes read-only when it ends."
+        ),
+        purpose="invite",
+        tenant_id=tenant.id,
+        meta={"challenge_id": str(challenge.id)},
+    )
+
+    row.status = "approved"
+    row.handled_by = auth.user_id
+    row.handled_at = utcnow_naive()
+    row.message = f"{row.message or ''}\n[平台备注] 已开通试用租户 {code}".strip()
+    db.commit()
+    return {
+        "ok": True,
+        "tenant_id": str(tenant.id),
+        "tenant_code": tenant.code,
+        "admin_email": admin.email,
+        "trial_end": sub.trial_end.isoformat() if sub.trial_end else None,
+        "seats": sub.seats,
+        "invite_expires_at": challenge.expires_at.isoformat(),
+        "note": "管理员账号为申请人本人，令牌通过邀请邮件发送（未设置初始密码）",
+    }
+
+
+def _unique_tenant_code(db: Session, email: str, company: str | None) -> str:
+    """按申请人邮箱/公司名派生一个**唯一**的租户代码。"""
+    import re
+
+    base = (email.split("@")[-1] if "@" in email else (company or "trial"))
+    base = base.split(".")[0]
+    slug = re.sub(r"[^a-z0-9]+", "", base.lower()) or "trial"
+    slug = slug[:20]
+    code = slug
+    n = 2
+    while db.scalar(select(Tenant).where(Tenant.code == code)) is not None:
+        code = f"{slug[:18]}{n}"
+        n += 1
+    return code
 
 
 @router.get("/public/plans")

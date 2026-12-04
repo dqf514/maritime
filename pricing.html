@@ -573,7 +573,9 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
         我们按正式口径出一份报价单。正式开通的流程以本页为准 —— 具体支付与合同方式由商务在报价时确认。
       </p>
 
-      <form class="apply-form" id="apply-form" novalidate>
+      <!-- autocomplete=off：这是**申请表单**不是登录表单 —— 别让浏览器把
+           机器上存的账号密码自动填进来（平台管理员的邮箱会漏进客户申请单） -->
+      <form class="apply-form" id="apply-form" novalidate autocomplete="off">
         <div class="field">
           <label for="af-kind">我要</label>
           <select id="af-kind" name="kind">
@@ -585,19 +587,19 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
         </div>
         <div class="field">
           <label for="af-company">公司名称</label>
-          <input id="af-company" name="company" type="text" autocomplete="organization" placeholder="例如：XX 航运有限公司" />
+          <input id="af-company" name="company" type="text" autocomplete="off" placeholder="例如：XX 航运有限公司" />
         </div>
         <div class="field">
           <label for="af-name">联系人</label>
-          <input id="af-name" name="contact_name" type="text" autocomplete="name" placeholder="怎么称呼您" />
+          <input id="af-name" name="contact_name" type="text" autocomplete="off" placeholder="怎么称呼您" />
         </div>
         <div class="field">
           <label for="af-email">邮箱<span class="req">*</span></label>
-          <input id="af-email" name="email" type="email" required autocomplete="email" placeholder="用于接收开通信息与报价" />
+          <input id="af-email" name="contact_email" type="email" required autocomplete="off" placeholder="用于接收开通信息与报价" />
         </div>
         <div class="field">
           <label for="af-phone">电话</label>
-          <input id="af-phone" name="phone" type="tel" autocomplete="tel" placeholder="选填" />
+          <input id="af-phone" name="phone" type="tel" autocomplete="off" placeholder="选填" />
         </div>
         <div class="field">
           <label for="af-seats">大约几个人用</label>
