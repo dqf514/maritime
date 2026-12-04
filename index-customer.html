@@ -24,7 +24,8 @@
   --good:#4ade80;
   --bad:#fb7d7d;
   --radius:18px;
-  --maxw:1160px;
+  /* 2K 屏主流 —— 内容区不能还卡在 1160px */
+  --maxw:1680px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -39,8 +40,9 @@ body{
 }
 ::selection{background:rgba(69,213,242,.3)}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 30px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 40px}
 .en{font-family:"Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
 
 /* ---------- 背景 ---------- */
 .bg-glow{
@@ -59,14 +61,14 @@ a{color:inherit;text-decoration:none}
   background:rgba(5,12,24,.75);
   border-bottom:1px solid var(--line);
 }
-.nav-inner{max-width:var(--maxw);margin:0 auto;padding:16px 30px;display:flex;align-items:center;gap:30px}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:16px 40px;display:flex;align-items:center;gap:30px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
 .brand-sub{font-size:12px;color:var(--muted2);letter-spacing:.16em}
 .nav-links{display:flex;gap:30px;margin-left:auto;font-size:15.5px;color:var(--muted)}
 .nav-links a{transition:color .2s}
 .nav-links a:hover{color:var(--cyan)}
 .nav-cta{
-  padding:11px 24px;border-radius:999px;font-size:15px;font-weight:600;
+  padding:11px 24px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;
   background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f;
   transition:transform .2s, box-shadow .2s;
 }
@@ -89,7 +91,7 @@ h1 .grad{
   background:linear-gradient(120deg,#ffe9b8 0%,var(--gold) 50%,#d99f2b 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.hero-sub{font-size:clamp(17px,1.9vw,21px);color:var(--muted);max-width:520px;margin-bottom:40px}
+.hero-sub{font-size:clamp(17px,1.9vw,21px);color:var(--muted);max-width:640px;margin-bottom:28px}
 .hero-sub b{color:var(--txt);font-weight:600}
 .hero-ctas{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .btn{
@@ -109,8 +111,18 @@ h1 .grad{
 .hero-mini svg{flex:none}
 .hero-art svg{width:100%;height:auto;display:block;filter:drop-shadow(0 24px 60px rgba(0,20,60,.55))}
 
+/* 价格锚点：把「多少钱、怎么算」直接摆到首屏 */
+.hero-price{
+  display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  margin:0 0 30px;padding:12px 20px;border-radius:14px;
+  border:1px solid rgba(233,189,92,.3);background:rgba(233,189,92,.08);
+  font-size:15px;color:var(--muted);
+}
+.hero-price b{color:var(--gold2);font-weight:700;font-size:20px}
+.hero-price .sep{width:1px;height:14px;background:rgba(233,189,92,.32);align-self:center}
+
 /* ---------- 通用节区 ---------- */
-section{padding:104px 0}
+section{scroll-margin-top:92px;padding:104px 0}
 .sec-head{max-width:760px;margin:0 auto 64px;text-align:center}
 .sec-kicker{
   font-size:14px;letter-spacing:.2em;color:var(--cyan);
@@ -122,7 +134,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
 .reveal.in{opacity:1;transform:none}
 
 /* ---------- 痛点区 ---------- */
-.pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .pain-card{
   background:linear-gradient(180deg,var(--panel),var(--bg3));
   border:1px solid var(--line);border-radius:var(--radius);
@@ -170,7 +182,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
 .day-step p .gold{color:var(--gold)}
 
 /* ---------- 六大亮点 ---------- */
-.hl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .hl-card{
   border:1px solid var(--line);border-radius:var(--radius);
   background:linear-gradient(180deg,var(--panel2),var(--bg3));
@@ -189,7 +201,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
 
 /* ---------- 信任区 ---------- */
 .trust-sec{background:linear-gradient(180deg,transparent,rgba(10,24,48,.6) 20%,rgba(10,24,48,.6) 80%,transparent)}
-.trust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:960px;margin:0 auto}
+.trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px;max-width:1240px;margin:0 auto}
 .trust-card{
   display:flex;gap:18px;align-items:flex-start;
   border:1px solid var(--line);border-radius:var(--radius);
@@ -201,7 +213,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
   background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.3)}
 
 /* ---------- 开始使用 ---------- */
-.start-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1020px;margin:0 auto}
+.start-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;max-width:1240px;margin:0 auto}
 .start-card{
   position:relative;border:1px solid var(--line);border-radius:var(--radius);
   background:linear-gradient(180deg,var(--panel),var(--bg3));
@@ -217,6 +229,81 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
 .start-card h3{font-size:20px;margin-bottom:10px}
 .start-card p{font-size:15.5px;color:var(--muted);line-height:1.75}
 .start-card p b{color:var(--txt)}
+
+/* ---------- 价格体系 ---------- */
+.price-lede{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:38px}
+.lede-item{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;
+  border:1px solid var(--line);border-radius:14px;background:rgba(12,26,51,.5)}
+.lede-item b{display:block;font-size:15px;color:var(--txt);margin-bottom:4px}
+.lede-item span{font-size:13.5px;color:var(--muted);line-height:1.55}
+
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:24px;align-items:stretch;margin-bottom:56px}
+.price-card{
+  position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--panel),var(--bg3));
+  border:1px solid var(--line);border-radius:20px;padding:36px 32px 30px;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.price-card:hover{transform:translateY(-4px);box-shadow:0 22px 60px rgba(10,50,110,.32)}
+.price-card.is-rec{border-color:rgba(63,210,240,.45);box-shadow:0 0 0 1px rgba(63,210,240,.14),0 22px 70px rgba(20,80,160,.26)}
+.price-card.is-prem{border-color:rgba(230,185,85,.38)}
+.price-flag{
+  position:absolute;top:-13px;left:32px;padding:5px 14px;border-radius:999px;
+  font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--cyan2),var(--cyan));color:#04121f;white-space:nowrap;
+}
+.price-flag.gold{background:linear-gradient(135deg,#c99a35,var(--gold2));color:#241703}
+.price-name{font-size:19px;font-weight:700}
+.price-en{font-size:11.5px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.price-for{font-size:13px;color:var(--muted2)}
+.price-amount{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;flex-wrap:wrap}
+.price-cur{font-size:20px;font-weight:700;color:var(--gold)}
+.price-num{font-size:clamp(38px,3.2vw,50px);font-weight:800;line-height:1;letter-spacing:-.01em;
+  background:linear-gradient(120deg,#cdeeff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.price-num.gold{background:linear-gradient(120deg,#f6dfa8,var(--gold));-webkit-background-clip:text;background-clip:text}
+.price-num.plain{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--txt);
+  font-size:clamp(26px,2.3vw,36px)}
+.price-unit{font-size:14px;color:var(--muted)}
+.price-note{font-size:13px;color:var(--muted2);min-height:20px}
+.price-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin:26px 0 28px}
+.price-list li{display:flex;gap:11px;font-size:14px;color:var(--muted);line-height:1.55}
+.price-list li svg{flex:none;margin-top:3px}
+.price-list li b{color:var(--txt);font-weight:600}
+.price-foot{margin-top:auto}
+.price-foot .btn{width:100%;justify-content:center}
+.price-foot small{display:block;margin-top:12px;font-size:12.5px;color:var(--muted2);text-align:center}
+
+.price-tables{display:grid;grid-template-columns:1.08fr .92fr;gap:26px;margin-bottom:56px;align-items:start}
+.ptable-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--panel),var(--bg3))}
+.ptable-head{padding:24px 26px 18px;border-bottom:1px solid var(--line)}
+.ptable-head h3{font-size:17px;margin-bottom:5px}
+.ptable-head p{font-size:13px;color:var(--muted2);line-height:1.5}
+.ptable-scroll{overflow-x:auto}
+.ptable{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.ptable th,.ptable td{padding:14px 20px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.ptable thead th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);
+  font-weight:700;background:rgba(8,18,38,.6);white-space:nowrap}
+.ptable tbody tr:last-child td{border-bottom:none}
+.ptable tbody tr:hover td{background:rgba(63,210,240,.035)}
+.ptable-foot{padding:16px 26px 20px;font-size:12.5px;color:var(--muted2);line-height:1.7;border-top:1px solid var(--line)}
+.ptable-foot b{color:var(--muted);font-weight:600}
+.ptable td:first-child{color:var(--txt)}
+.ptable .cell-num{font-variant-numeric:tabular-nums;color:var(--gold2);font-weight:600;white-space:nowrap}
+.ptable .yes{color:var(--good);font-weight:600}
+.ptable .dash{color:var(--muted2)}
+
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:16px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:rgba(12,26,51,.55);
+  padding:0 22px;transition:border-color .2s,background .2s}
+.faq details[open]{border-color:rgba(63,210,240,.35);background:rgba(14,32,64,.6)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-size:15px;font-weight:600;color:var(--txt);
+  display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--cyan);font-size:22px;font-weight:400;line-height:1;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{padding:0 0 18px;font-size:14px;color:var(--muted);line-height:1.75}
+.faq p b{color:var(--txt);font-weight:600}
 
 /* ---------- 页脚 CTA ---------- */
 .final-cta{text-align:center;padding:116px 0 96px}
@@ -249,6 +336,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
 
 /* ---------- 响应式 ---------- */
 @media (max-width:1020px){
+  .price-tables{grid-template-columns:1fr}
   .hero-inner{grid-template-columns:1fr;gap:52px}
   .hero{padding:64px 0 40px}
   .pain-grid,.hl-grid,.start-grid{grid-template-columns:repeat(2,1fr)}
@@ -290,6 +378,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
       <a href="#day">一天的工作</a>
       <a href="#highlights">九大亮点</a>
       <a href="#trust">放心之选</a>
+      <a href="#pricing">价格</a>
       <a href="#start">开始使用</a>
     </div>
     <a class="nav-cta" href="#contact">预约演示</a>
@@ -306,8 +395,19 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
       </h1>
       <p class="hero-sub">
         把你每天用的 <b>Excel、邮件和计算器</b>，变成一个为航运生意而生的系统。
-        估算、租约、滞期索赔、结算——一次做对，笔笔有据。还有 AI 助手替您处理邮件和文档，业务一有进展，下一步自动有人接手。
+        估算、租约、滞期索赔、结算——一次做对，笔笔有据。
+        还有 <b>AI 助手</b>替您处理邮件和文档，业务一有进展，下一步自动有人接手；
+        <b>AI 用您自己的模型</b>，本地部署或自带 API Key，我们负责接好。
       </p>
+      <div class="hero-price">
+        <span><b>8,000 元</b> / 用户 / 年</span>
+        <span class="sep"></span>
+        <span>3 个人起订</span>
+        <span class="sep"></span>
+        <span>所有功能全开放</span>
+        <span class="sep"></span>
+        <span>想装在自家机器上也行</span>
+      </div>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="#contact">
           预约演示
@@ -909,18 +1009,156 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
   </div>
 </section>
 
+<!-- ============ 价格体系 ============ -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">价格</div>
+      <h2 class="sec-title">按人头付费，功能不打折</h2>
+      <p class="sec-desc">
+        不按模块拆开卖，也不分「基础版 / 专业版」——您买的是<b style="color:var(--txt)">完整的一套</b>。
+        人越多单价越低，人少也能起步。
+      </p>
+    </div>
+
+    <div class="price-grid">
+
+      <div class="price-card is-rec reveal">
+        <span class="price-flag">最常选 · Most Popular</span>
+        <div class="price-name">云端标准版</div>
+        <div class="price-en">Cloud Standard</div>
+        <div class="price-for">按使用人数订阅，签一年</div>
+        <div class="price-amount">
+          <span class="price-cur">¥</span>
+          <span class="price-num">8,000</span>
+          <span class="price-unit">/ 人 / 年</span>
+        </div>
+        <div class="price-note">3 个人起订 · 最低 24,000 元 / 年</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>全部功能全开放</b>，不拆分、不限席位</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>估算、租约、航次、滞期索赔、结算全流程</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>每一步操作都有记录，出争议查得到</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>数据随时能导出，不锁定</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>工作日 9:00–18:00 有人接电话</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-primary" href="#contact">预约演示</a>
+          <small>可先开 3 人试点，试点费用可抵扣首年</small>
+        </div>
+      </div>
+
+      <div class="price-card is-prem reveal">
+        <span class="price-flag gold">装在您自己的机器上</span>
+        <div class="price-name">私有化部署</div>
+        <div class="price-en">Private Deployment</div>
+        <div class="price-for">装进您的机房或专有云，另行报价</div>
+        <div class="price-amount">
+          <span class="price-num plain">另行报价</span>
+        </div>
+        <div class="price-note">一次性软件授权 + 年度维护费</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e9bd5c" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e9bd5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>数据不出您的内网</b></span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e9bd5c" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e9bd5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可以接您现有的 ERP、OA 系统</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e9bd5c" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e9bd5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>我们上门搬历史数据、教会团队上手</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e9bd5c" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e9bd5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>每年含版本升级与技术支持</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#e9bd5c" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#e9bd5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>可以签保密协议</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-ghost" href="#contact">问个价</a>
+          <small>报价看船队规模、装几台机和要我们做多少</small>
+        </div>
+      </div>
+
+      <div class="price-card reveal">
+        <div class="price-name">AI 助手</div>
+        <div class="price-en">Bring Your Own Model</div>
+        <div class="price-for">跟着云端版或私有化版一起用</div>
+        <div class="price-amount">
+          <span class="price-num plain">用您自己的模型</span>
+        </div>
+        <div class="price-note">不额外收费，也不按用量抽成</div>
+        <ul class="price-list">
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>本地装的模型</b>或您自己的 API Key 都行</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>我们负责接好、调好，告诉您怎么用更省事</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>模型的钱直接付给模型厂商，我们不过手</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>不用 AI 也不缺功能</b>，主流程不靠它</span></li>
+        </ul>
+        <div class="price-foot">
+          <a class="btn btn-ghost" href="#contact">问接入方案</a>
+          <small>我们不卖模型，只帮您把模型用起来</small>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="price-tables">
+      <div class="ptable-card reveal">
+        <div class="ptable-head">
+          <h3>人越多越便宜</h3>
+          <p>按签约时的账号数算，一口价，不按月加钱。</p>
+        </div>
+        <div class="ptable-scroll">
+          <table class="ptable">
+            <thead>
+              <tr><th>人数</th><th>单价（元 / 人 / 年）</th><th>一年大概</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3 – 10 人</td><td class="cell-num">8,000</td><td>3 人 = 24,000 元</td></tr>
+              <tr><td>11 – 25 人</td><td class="cell-num">7,200 <span style="color:var(--muted2);font-weight:400">（9 折）</span></td><td>20 人 = 144,000 元</td></tr>
+              <tr><td>26 – 50 人</td><td class="cell-num">6,400 <span style="color:var(--muted2);font-weight:400">（8 折）</span></td><td>40 人 = 256,000 元</td></tr>
+              <tr><td>51 人以上</td><td class="cell-num">面议</td><td>人多好商量</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ptable-foot">
+          <b>说明</b>：以上是云端标准版的年费；自己机器上部署的实施、搬数据、第三方软件许可另算。
+          离职的账号随时可以释放，每季度可调一次人数。
+        </div>
+      </div>
+
+      <div class="ptable-card reveal">
+        <div class="ptable-head">
+          <h3>常见疑问</h3>
+          <p>签之前您大概会问这几个。</p>
+        </div>
+        <div class="faq" style="padding:6px 22px 18px">
+          <details>
+            <summary>能不能先只买一半功能？</summary>
+            <p>不建议，也不提供。<b>这些功能是一根链上的</b>——估算出结果却开不出发票，比没有更麻烦。按人头买、功能全开，是最省心的方式。</p>
+          </details>
+          <details>
+            <summary>AI 的钱谁出？</summary>
+            <p>您自己出。<b>模型费用直接付给模型厂商</b>，我们不代收、不抽成，只负责把模型接进系统并调好用。</p>
+          </details>
+          <details>
+            <summary>以后不想用了，数据能拿回来吗？</summary>
+            <p>能。全部数据都能按标准格式导出，<b>不做数据锁定</b>。</p>
+          </details>
+          <details>
+            <summary>有试用吗？</summary>
+            <p>有。<b>2 周试点</b>，按 3 人起订，试点费用可抵扣首年 —— 拿您自己的历史航次跑一遍，账对得上再谈长期。</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ 页脚 CTA ============ -->
 <section class="final-cta" id="contact">
   <div class="wrap">
     <div class="sec-kicker reveal">启航</div>
     <h2 class="reveal">下一票货，<br>让系统帮您把钱看住。</h2>
-    <p class="reveal">把您的航线、条款和 SOF 带来，我们现场算给您看。滞期费这件事，从此不用靠运气。</p>
+    <p class="reveal">
+      把您的航线、条款和 SOF 带来，我们现场算给您看。滞期费这件事，从此不用靠运气。<br>
+      <b style="color:var(--gold2)">8,000 元 / 用户 / 年起，3 个人起订，功能全开。</b>
+    </p>
     <div class="hero-ctas reveal" style="justify-content:center">
       <a class="btn btn-primary" href="mailto:contact@marios.example">
         预约演示
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a class="btn btn-ghost" href="#top">返回顶部</a>
+      <a class="btn btn-ghost" href="#pricing">看看价格</a>
     </div>
   </div>
 </section>
@@ -965,6 +1203,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
     </div>
     <div class="foot-copy">
       <span>© 2026 MariOS. All rights reserved.</span>
+      <span>云端标准版 8,000 元 / 用户 / 年起 · 3 用户起订 · 私有化部署另行报价</span>
       <span>数据来源详见"您的烦恼"一节底部脚注</span>
     </div>
   </div>
