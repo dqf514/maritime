@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     jwt_expire_minutes: int = 720
     license_dev_unlock: str = "none"  # "all" unlocks every module — dev only
+    # 公共 Demo 的限制（口径 2026-12-04）：demo 租户**不可导入、不可导出**
+    # —— "demo 只做样例演示，用自己的数据一律付费"。
+    # 开发/测试环境默认关闭（否则本地跑导入导出功能会被自己的规则拦住）；
+    # 对外的公开演示部署把它打开。
+    public_demo_restricted: bool = False
     api_cors_origins: str = "http://localhost:3000"
     app_name: str = "MariOS API"
     app_version: str = "0.1.0-wave0"

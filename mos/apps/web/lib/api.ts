@@ -215,13 +215,90 @@ export async function apiListProposals(jobId: string) {
   return res.json();
 }
 
-export async function apiListLicenses() {
+/** 租户的**模块**许可（历史概念：模块 × 是否开通）—— 与下面的「用户许可」不是一回事。 */
+export async function apiListModuleLicenses() {
   const res = await fetch(`${API_BASE}/api/v1/tenants/current/licenses`, {
     headers: { ...authHeaders() },
     credentials: "include",
   });
   if (!res.ok) {
     throw apiError("GET", "/api/v1/tenants/current/licenses", res.status, await res.json().catch(() => ({})));
+  }
+  return res.json();
+}
+
+// —— 许可跟人走（按用户数收费）——
+
+/** 租户权益快照（订阅形态 / 只读闸 / 席位）。 */
+export type LicenseEntitlement = {
+  kind: string;
+  read_only: boolean;
+  seats_total: number | null;
+  seats_used: number;
+  seats_left: number | null;
+  trial_end: string | null;
+  period_end: string | null;
+  can_import: boolean;
+  can_export: boolean;
+  modules_open: boolean;
+};
+
+/** 一条用户许可（谁被指定了许可 —— 许可跟人走）。 */
+export type LicenseItem = {
+  id: string;
+  email: string;
+  full_name: string;
+  status: string;
+  licensed: boolean;
+  license_code: string | null;
+  source: string | null;
+  assigned_at: string | null;
+};
+
+export type LicenseList = {
+  entitlement: LicenseEntitlement;
+  seats_total: number | null;
+  seats_used: number;
+  seats_left: number | null;
+  items: LicenseItem[];
+};
+
+/** 本租户的许可分配情况 + 席位用量（仅租户管理员）。 */
+export async function apiListLicenses(): Promise<LicenseList> {
+  const res = await fetch(`${API_BASE}/api/v1/admin/licenses`, {
+    headers: { ...authHeaders() },
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw apiError("GET", "/api/v1/admin/licenses", res.status, await res.json().catch(() => ({})));
+  }
+  return res.json();
+}
+
+/** 把一份许可指定给某个用户（席位已满 → 409 SEAT_LIMIT_REACHED）。 */
+export async function apiAssignLicense(userId: string, note?: string) {
+  const res = await fetch(`${API_BASE}/api/v1/admin/licenses/assign`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    credentials: "include",
+    body: JSON.stringify({ user_id: userId, note: note ?? null }),
+  });
+  if (!res.ok) {
+    throw apiError("POST", "/api/v1/admin/licenses/assign", res.status, await res.json().catch(() => ({})));
+  }
+  return res.json();
+}
+
+/** 回收许可（换人时先回收，再指定给新人）。 */
+export async function apiRevokeLicense(userId: string) {
+  const res = await fetch(`${API_BASE}/api/v1/admin/licenses/revoke`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    credentials: "include",
+    body: JSON.stringify({ user_id: userId }),
+  });
+  if (!res.ok) {
+    throw apiError("POST", "/api/v1/admin/licenses/revoke", res.status, await res.json().catch(() => ({})));
   }
   return res.json();
 }

@@ -4511,6 +4511,31 @@ UI_MESSAGES_EXTRA += [
     ("page.routine.triggers_title", "app", "Trigger rules — {code}", "触发规则 —— {code}"),
 ]
 
+# —— 许可跟人走（用户许可 / 席位）——
+UI_MESSAGES_EXTRA += [
+    ("page.users.license_col", "app", "License", "许可"),
+    ("page.users.license_yes", "app", "Licensed", "已授权"),
+    ("page.users.license_no", "app", "No license (read-only)", "无许可（只读）"),
+    ("page.users.assign_license", "app", "Assign license", "分配许可"),
+    ("page.users.revoke_license", "app", "Revoke license", "回收许可"),
+    ("page.users.license_assigned", "app", "License assigned", "许可已分配"),
+    ("page.users.license_revoked", "app", "License revoked", "许可已回收"),
+    ("page.users.seat_limit", "app", "All licenses are assigned — revoke one first or upgrade the plan.", "许可已全部分配 —— 请先回收一份，或升级套餐。"),
+    ("page.users.seats_usage", "app", "Seat usage", "席位用量"),
+    ("page.users.seats_unlimited", "app", "Unlimited", "不限"),
+    ("page.users.seats_demo", "app", "Demo tenant — licences do not apply here.", "演示环境 —— 不涉及许可分配。"),
+    ("page.users.seats_left", "app", "{n} left", "剩 {n}"),
+    ("page.billing.readonly_banner", "app", "Your subscription expired — the tenant is read-only. Data is retained for 30 days.", "订阅已到期 —— 租户进入只读状态。数据保留 30 天。"),
+    ("page.billing.trial_banner", "app", "Trial until {date}", "试用至 {date}"),
+    ("page.billing.seats_used", "app", "Seats used", "已用席位"),
+    ("page.billing.seats_left", "app", "Seats left", "剩余席位"),
+    ("page.billing.seats_unlimited", "app", "Unlimited", "不限"),
+    ("page.billing.seats_used_total", "app", "{used} / {total}", "{used} / {total}"),
+    ("shell.seats", "app", "{used}/{total} seats", "{used}/{total} 席位"),
+    ("shell.seats_unlimited", "app", "{used} seats", "{used} 席位"),
+    ("shell.readonly", "app", "Read-only", "只读"),
+]
+
 # —— 走查修复分片自动加载（各分片并行编辑互不冲突；缺失则跳过）——
 import importlib as _importlib  # noqa: E402
 

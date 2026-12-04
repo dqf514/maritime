@@ -10,7 +10,7 @@ import { StateView } from "@/components/StateView";
 import { Toolbar } from "@/components/Toolbar";
 import { DataGrid } from "@/components/grid";
 import type { ColumnDef } from "@/components/grid/types";
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet, apiListLicenses, apiPost, type LicenseEntitlement } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useListQuery } from "@/lib/useListQuery";
 import { useToast } from "@/components/ToastProvider";
@@ -30,6 +30,8 @@ function BillingPageInner() {
   const [usage, setUsage] = useState<UsageRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState("");
+  // 权益快照（订阅形态 / 只读闸 / 席位）—— 端点仅租户管理员可读，取不到就不显示这条。
+  const [ent, setEnt] = useState<LicenseEntitlement | null>(null);
 
   async function load() {
     setLoading(true);
@@ -59,6 +61,16 @@ function BillingPageInner() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 权益条：只读 / 试用 / 席位。取不到（例如不是租户管理员）就不显示 —— 不是错误。
+  useEffect(() => {
+    apiListLicenses()
+      .then((d) => setEnt(d.entitlement))
+      .catch((ex) => {
+        console.warn("[billing] 权益快照读取失败", ex);
+        setEnt(null);
+      });
   }, []);
 
   // 分页（P1-28）：原来硬截断前 20 条且不可见 —— 现在分页 + 「共 N 条」。
@@ -110,9 +122,25 @@ function BillingPageInner() {
     {
       key: "seat_limit",
       title: t("page.billing.seats", "席位"),
-      width: 90,
+      width: 120,
       value: (r) => (r.seat_limit == null ? null : Number(r.seat_limit)),
-      render: (_v, r) => <span>{r.seat_limit == null ? t("page.billing.unlimited", "不限") : String(r.seat_limit)}</span>,
+      render: (_v, r) => {
+        const total =
+          r.seat_limit == null ? t("page.billing.seats_unlimited", "Unlimited") : String(r.seat_limit);
+        // 当前套餐显示「已用 / 总量」—— 席位是买来的份额，要看到用了多少。
+        const isCurrent = plan != null && String(plan.code) === String(r.code);
+        if (isCurrent && ent) {
+          return (
+            <span>
+              {t("page.billing.seats_used_total", "{used} / {total}", {
+                used: ent.seats_used,
+                total,
+              })}
+            </span>
+          );
+        }
+        return <span>{total}</span>;
+      },
     },
     {
       key: "status",
@@ -128,7 +156,7 @@ function BillingPageInner() {
         );
       },
     },
-  ], [plan, sub?.status, t]);
+  ], [plan, sub?.status, ent, t]);
 
   const packColumns = useMemo<ColumnDef<PackRow>[]>(() => [
     { key: "name", title: t("page.billing.pack", "用量包"), minWidth: 160, value: (r) => String(r.name || "") },
@@ -177,6 +205,29 @@ function BillingPageInner() {
           <Link href="/help">{t("nav.help", "帮助中心")}</Link>
         </p>
       </div>
+
+      {ent ? (
+        <div className="panel">
+          {ent.read_only ? (
+            <p className="flash-err">
+              {t(
+                "page.billing.readonly_banner",
+                "Your subscription expired — the tenant is read-only. Data is retained for 30 days.",
+              )}
+            </p>
+          ) : null}
+          {ent.kind === "trial" && !ent.read_only ? (
+            <p className="flash-warn">
+              {t("page.billing.trial_banner", "Trial until {date}", { date: ent.trial_end || "—" })}
+            </p>
+          ) : null}
+          <p className="muted">
+            {t("page.billing.seats_used", "Seats used")}: {ent.seats_used} ·{" "}
+            {t("page.billing.seats_left", "Seats left")}:{" "}
+            {ent.seats_left == null ? t("page.billing.seats_unlimited", "Unlimited") : ent.seats_left}
+          </p>
+        </div>
+      ) : null}
 
       <div className="panel">
         <h3 style={{ marginTop: 0 }}>{t("page.billing.current", "当前订阅")}</h3>

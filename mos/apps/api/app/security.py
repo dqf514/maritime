@@ -346,13 +346,39 @@ def get_current_auth(
         # 有没有覆盖这一块 API（以前全仓只有 1 个端点声明 scope，
         # 于是 scopes=["office"] 的 key 能调财务/管理/报表的所有端点）。
         _assert_api_key_scope(ctx, request.url.path, request.method)
+        _assert_write_entitlement(db, ctx, request)
         return ctx
     if creds is not None:
-        return _auth_from_jwt(db, creds.credentials)
+        ctx = _auth_from_jwt(db, creds.credentials)
+        _assert_write_entitlement(db, ctx, request)
+        return ctx
     token = session_cookie or legacy_session_cookie
     if token:
-        return _auth_from_jwt(db, token)
+        ctx = _auth_from_jwt(db, token)
+        _assert_write_entitlement(db, ctx, request)
+        return ctx
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+
+
+def _assert_write_entitlement(db: Session, ctx: AuthContext, request: Request) -> None:
+    """只读闸（按用户数收费的第二道门）—— 许可跟人走。
+
+    付费租户里**没有许可**的账号 = 只读账号（不占数），写操作一律拒绝；
+    试用到期 / 订阅过期 → 全员只读（数据保留 30 天，不自动删）。
+
+    放在 :func:`get_current_auth`（所有认证端点的唯一入口）而不是逐端点挂依赖
+    —— 700 个写端点挂一遍既漏得掉又改不动。
+    """
+    from app.services.entitlement import assert_write_allowed
+
+    assert_write_allowed(
+        db,
+        tenant_id=ctx.tenant_id,
+        user_id=getattr(ctx, "user_id", None),
+        roles=list(ctx.roles or []),
+        method=request.method,
+        path=request.url.path,
+    )
 
 
 require_auth = get_current_auth
@@ -718,21 +744,11 @@ def require_module_read(module_code: str, *extra_roles: str):
     """
 
     def _dep(auth: AuthContext = Depends(get_current_auth), db: Session = Depends(get_db)) -> AuthContext:
-        if settings.license_dev_unlock != "all":
-            lic = db.scalar(
-                select(TenantModuleLicense).where(
-                    TenantModuleLicense.tenant_id == auth.tenant_id,
-                    TenantModuleLicense.module_code == module_code,
-                    TenantModuleLicense.status.in_(["active", "grace"]),
-                )
+        if settings.license_dev_unlock != "all" and not _module_license_ok(db, auth.tenant_id, module_code):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"code": "MODULE_NOT_LICENSED", "module": module_code},
             )
-            if lic and lic.expires_at and _as_aware(lic.expires_at) < datetime.now(timezone.utc):
-                lic = None
-            if not lic:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail={"code": "MODULE_NOT_LICENSED", "module": module_code},
-                )
         allowed = read_roles_for_module(module_code) | set(extra_roles)
         if not any(r in allowed for r in auth.roles):
             grants = tenant_role_grants(db, auth.tenant_id)
@@ -761,21 +777,11 @@ def require_module_role(module_code: str, *extra_roles: str):
     """
 
     def _dep(auth: AuthContext = Depends(get_current_auth), db: Session = Depends(get_db)) -> AuthContext:
-        if settings.license_dev_unlock != "all":
-            lic = db.scalar(
-                select(TenantModuleLicense).where(
-                    TenantModuleLicense.tenant_id == auth.tenant_id,
-                    TenantModuleLicense.module_code == module_code,
-                    TenantModuleLicense.status.in_(["active", "grace"]),
-                )
+        if settings.license_dev_unlock != "all" and not _module_license_ok(db, auth.tenant_id, module_code):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"code": "MODULE_NOT_LICENSED", "module": module_code},
             )
-            if lic and lic.expires_at and _as_aware(lic.expires_at) < datetime.now(timezone.utc):
-                lic = None
-            if not lic:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail={"code": "MODULE_NOT_LICENSED", "module": module_code},
-                )
         allowed = roles_for_module(module_code) | set(extra_roles)
         if not any(r in allowed for r in auth.roles):
             # 静态映射（shell_nav）没放行 → 再看**租户自定义授权**
@@ -958,9 +964,28 @@ def tenant_has_module(db: Session, tenant_id: UUID, module_code: str) -> bool:
 
     服务层要用（比如 AI 工具执行前查模块许可），但那里没有 FastAPI 依赖，
     所以把判定逻辑抽成函数，``require_module`` 与它共用同一份语义。
+
+    —— **不拆模块**（定价口径 2026-12-04）：付费 / 试用 / 公共 Demo 三种形态
+    对**所有模块**放行，许可轴不再按模块拦截；"谁能写哪个模块"由**角色轴**
+    （``require_module_role``）负责。免费租户（无订阅）仍按模块许可查表。
     """
     if settings.license_dev_unlock == "all":
         return True
+    from app.services.entitlement import tenant_entitlement
+
+    ent = tenant_entitlement(db, tenant_id)
+    if ent.modules_open:
+        return True
+    return _module_license_ok(db, tenant_id, module_code)
+
+
+def _module_license_ok(db: Session, tenant_id: UUID, module_code: str) -> bool:
+    """租户 × 模块 的许可查表（**唯一**实现）。
+
+    以前这段 SQL 在三处各写了一遍（``require_module_read`` /
+    ``require_module_role`` / ``tenant_has_module``）—— 改口径时必然漏改一处。
+    现在统一到这里。
+    """
     lic = db.scalar(
         select(TenantModuleLicense).where(
             TenantModuleLicense.tenant_id == tenant_id,

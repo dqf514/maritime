@@ -1,7 +1,7 @@
 "use client";
 
 import { RefreshButton } from "@/components/RefreshButton";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -12,7 +12,19 @@ import { Toolbar } from "@/components/Toolbar";
 import { useListHotkeys } from "@/components/useListHotkeys";
 import { DataGrid } from "@/components/grid";
 import type { ColumnDef } from "@/components/grid/types";
-import { apiDelete, apiGet, apiPatch, apiPost, generateTempPassword } from "@/lib/api";
+import {
+  apiAssignLicense,
+  apiDelete,
+  apiGet,
+  apiListLicenses,
+  apiMe,
+  apiPatch,
+  apiPost,
+  apiRevokeLicense,
+  generateTempPassword,
+  type LicenseItem,
+  type LicenseList,
+} from "@/lib/api";
 import { msgOf, handled } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useListQuery } from "@/lib/useListQuery";
@@ -67,14 +79,19 @@ function UsersAdminPage() {
   const [loadErr, setLoadErr] = useState("");
   // 角色 / 组织单元属于下拉参考数据，失败要可见但不能整页报错
   const [refWarn, setRefWarn] = useState("");
+  // 许可（跟人走）：谁被指定了许可 + 席位用量。
+  // 端点要求租户管理员 —— 拿不到就整块隐藏（不是错误，是「这个账号管不了许可」）。
+  const [licenses, setLicenses] = useState<LicenseList | null>(null);
+  const [licenseBusy, setLicenseBusy] = useState("");
+  const [isTenantAdmin, setIsTenantAdmin] = useState(false);
 
   const assignableRoles = roles.filter((r) => r.code !== "platform_admin");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setLoadErr("");
     try {
-      const [u, r, o] = await Promise.all([
+      const [u, r, o, me] = await Promise.all([
         apiGet("/api/v1/admin/users"),
         apiGet("/api/v1/admin/roles").catch((e) => {
           setRefWarn(msgOf(e, t("common.failed", "失败")));
@@ -84,22 +101,32 @@ function UsersAdminPage() {
           setRefWarn(msgOf(e, t("common.failed", "失败")));
           return [];
         }),
+        apiMe().catch((e) => {
+          setRefWarn(msgOf(e, t("common.failed", "失败")));
+          return null;
+        }),
       ]);
       setUsers(u);
       setRoles(r);
       setOrgs(o);
+      setIsTenantAdmin(Boolean(me?.user.roles?.includes("tenant_admin")));
+      // 许可端点仅租户管理员可读 —— 403 时不报错，只是没有许可列可管。
+      const lic = await apiListLicenses().catch((e) => {
+        console.warn("[licenses] 许可清单读取失败", e);
+        return null;
+      });
+      setLicenses(lic);
     } catch (e) {
       setUsers([]);
       setLoadErr(msgOf(e, t("page.users.admin_required", "需要租户管理员角色")));
     } finally {
       setLoading(false);
     }
-  }
+  }, [t]);
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t]);
+  }, [load]);
 
   function toggleRole(list: string[], code: string): string[] {
     if (list.includes(code)) {
@@ -203,6 +230,55 @@ function UsersAdminPage() {
     }
   }
 
+  // 许可跟人走：许可清单按 user_id 索引，列表行直接查。
+  const licenseByUser = useMemo(() => {
+    const map = new Map<string, LicenseItem>();
+    for (const item of licenses?.items ?? []) map.set(item.id, item);
+    return map;
+  }, [licenses]);
+
+  const assignLicense = useCallback(
+    async (u: UserRow) => {
+      setLicenseBusy(u.id);
+      try {
+        await apiAssignLicense(u.id);
+        toast.success(t("page.users.license_assigned", "License assigned"));
+        await load();
+      } catch (ex) {
+        const code = (ex as { code?: string } | null)?.code;
+        if (code === "SEAT_LIMIT_REACHED") {
+          toast.error(
+            t(
+              "page.users.seat_limit",
+              "All licenses are assigned — revoke one first or upgrade the plan.",
+            ),
+          );
+        } else {
+          toast.error(msgOf(ex, t("common.failed", "Failed")));
+        }
+      } finally {
+        setLicenseBusy("");
+      }
+    },
+    [load, t, toast],
+  );
+
+  const revokeLicense = useCallback(
+    async (u: UserRow) => {
+      setLicenseBusy(u.id);
+      try {
+        await apiRevokeLicense(u.id);
+        toast.success(t("page.users.license_revoked", "License revoked"));
+        await load();
+      } catch (ex) {
+        toast.error(msgOf(ex, t("common.failed", "Failed")));
+      } finally {
+        setLicenseBusy("");
+      }
+    },
+    [load, t, toast],
+  );
+
   function RoleCheckboxes({
     value,
     onChange,
@@ -240,7 +316,51 @@ function UsersAdminPage() {
   const pagedUsers = filtered.slice((safePage - 1) * limit, safePage * limit);
   const setPage = (p: number) => setQuery({ page: p > 1 ? p : null });
 
-  const columns = useMemo<ColumnDef<UserRow>[]>(() => [
+  const columns = useMemo<ColumnDef<UserRow>[]>(() => {
+    // 许可列：只在许可清单拿到时才出现（拿不到就别把所有人都显示成「无许可」）。
+    const licenseCol: ColumnDef<UserRow> = {
+      key: "license",
+      title: t("page.users.license_col", "License"),
+      width: 150,
+      value: (r) => (licenseByUser.get(r.id)?.licensed ? "licensed" : "none"),
+      render: (_v, r) =>
+        licenseByUser.get(r.id)?.licensed ? (
+          <span className="badge badge-ok">{t("page.users.license_yes", "Licensed")}</span>
+        ) : (
+          <span className="muted">{t("page.users.license_no", "No license (read-only)")}</span>
+        ),
+    };
+    // 许可操作列只在租户管理员名下出现（后端同样只放行 tenant_admin）。
+    const licenseActionsCol: ColumnDef<UserRow> = {
+      key: "license_actions",
+      title: "",
+      width: 220,
+      render: (_v, r) => {
+        const licensed = licenseByUser.get(r.id)?.licensed === true;
+        const busy = licenseBusy === r.id;
+        return (
+          <span className="row-actions" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={busy}
+              onClick={() => void assignLicense(r)}
+            >
+              {t("page.users.assign_license", "Assign license")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              disabled={busy || !licensed}
+              onClick={() => void revokeLicense(r)}
+            >
+              {t("page.users.revoke_license", "Revoke license")}
+            </button>
+          </span>
+        );
+      },
+    };
+    return [
     { key: "full_name", title: t("common.name", "姓名"), width: 160, value: (r) => r.full_name || "" },
     { key: "email", title: t("common.email", "邮箱"), minWidth: 200, value: (r) => r.email },
     {
@@ -274,7 +394,10 @@ function UsersAdminPage() {
       value: (r) => r.status,
       render: (v) => <span className={`badge badge-${v === "active" ? "ok" : v === "invited" ? "info" : "warn"}`}>{t(`status.${v}`, String(v))}</span>,
     },
-  ], [locale, t]);
+      ...(licenses && licenses.entitlement.kind !== "demo" ? [licenseCol] : []),
+      ...(isTenantAdmin && licenses && licenses.entitlement.kind !== "demo" ? [licenseActionsCol] : []),
+    ];
+  }, [locale, t, licenses, isTenantAdmin, licenseByUser, licenseBusy, assignLicense, revokeLicense]);
 
   return (
     <AppShell>
@@ -298,6 +421,21 @@ function UsersAdminPage() {
           </>
         }
       />
+      {licenses ? (
+        licenses.entitlement.kind === "demo" ? (
+          // 演示环境不占席位 —— 显示"无许可"只会让人以为功能没开
+          <p className="muted">{t("page.users.seats_demo", "Demo tenant — licences do not apply here.")}</p>
+        ) : (
+          <p className="muted">
+            {t("page.users.seats_usage", "Seat usage")}:{" "}
+            {licenses.seats_total == null
+              ? t("page.users.seats_unlimited", "Unlimited")
+              : `${licenses.seats_used} / ${licenses.seats_total} · ${t("page.users.seats_left", "{n} left", {
+                  n: licenses.seats_left ?? 0,
+                })}`}
+          </p>
+        )
+      ) : null}
       {initialPw ? (
         <p className="flash">
           {t("page.users.pw_ready", "初始密码已生成（仅此一次，复制后即不再显示）。")}{" "}

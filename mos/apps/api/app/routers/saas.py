@@ -32,7 +32,7 @@ from app.models_saas import (
     RoleDataScope,
     UserOrgMembership,
 )
-from app.models import User
+from app.models import Role, User, UserRole
 from app.routers.admin_platform import require_roles
 from app.security import AuthContext, get_current_auth
 from app.services.data_scope import DATA_SCOPE_MODULES, canonical_module
@@ -289,6 +289,11 @@ def _plan_out(r: SaaSPlan) -> dict:
         "included_modules": r.included_modules or {},
         "included_quotas": r.included_quotas or {},
         "seat_limit": r.seat_limit,
+        # —— 按用户数收费（口径 2026-12-04）——
+        "price_per_seat": float(r.price_per_seat) if r.price_per_seat is not None else None,
+        "min_seats": r.min_seats,
+        "trial_days": r.trial_days,
+        "plan_kind": r.plan_kind or "standard",
         "status": r.status,
     }
 
@@ -536,8 +541,21 @@ def _apply_plan_to_tenant(
     user_id: UUID | None,
     grant_quotas: bool = True,
     note: str | None = None,
+    seats: int | None = None,
 ) -> TenantSubscription:
-    """Activate/replace subscription and sync module licenses (+ optional included quotas)."""
+    """Activate/replace subscription and sync module licenses (+ optional included quotas).
+
+    按用户数收费（口径 2026-12-04）：
+
+    - ``seats`` = 已购许可份额（默认取套餐 ``min_seats``；标准版 3 用户起）；
+    - 试用套餐（``plan_kind="trial"``）→ 订阅状态 ``trialing`` + ``trial_end``
+      （90 天）→ 到期转只读，数据保留 30 天；
+    - **续费价快照** ``renewal_price_amount`` —— 以后改套餐价不影响已签合同；
+    - 模块许可写 ``expires_at``（与订阅期绑定）—— 以前从不写，许可永不过期。
+    """
+    from app.models import User
+    from app.models_licensing import UserLicense
+
     for old in db.scalars(
         select(TenantSubscription).where(
             TenantSubscription.tenant_id == tenant_id,
@@ -545,12 +563,22 @@ def _apply_plan_to_tenant(
         )
     ).all():
         old.status = "cancelled"
+    today = date.today()
+    is_trial = (plan.plan_kind or "standard") == "trial"
+    period_end = today + timedelta(days=365 if plan.billing_period == "yearly" else 30)
+    trial_end = today + timedelta(days=plan.trial_days) if (is_trial and plan.trial_days) else None
+    seat_count = seats if seats is not None else plan.min_seats
+    if seat_count is None and is_trial:
+        seat_count = 1
     sub = TenantSubscription(
         tenant_id=tenant_id,
         plan_id=plan.id,
-        status="active",
-        started_on=date.today(),
-        current_period_end=date.today() + timedelta(days=365 if plan.billing_period == "yearly" else 30),
+        status="trialing" if is_trial else "active",
+        started_on=today,
+        current_period_end=period_end,
+        seats=seat_count,
+        trial_end=trial_end,
+        renewal_price_amount=plan.price_amount,
         auto_renew=True,
         meta={"assigned_by": "platform", "note": note},
     )
@@ -573,11 +601,14 @@ def _apply_plan_to_tenant(
                     module_code=mod,
                     status="active",
                     activated_at=now,
+                    expires_at=datetime.combine(period_end, datetime.min.time()),
                     features={},
                 )
             )
         else:
             lic.status = "active"
+            # 许可到期与订阅期绑定 —— 以前这一列从不写，许可**永不过期**
+            lic.expires_at = datetime.combine(period_end, datetime.min.time())
     if grant_quotas:
         for meter, qty in (plan.included_quotas or {}).items():
             credit_usage(
@@ -590,6 +621,55 @@ def _apply_plan_to_tenant(
                 note=note or f"Plan {plan.code} included quota",
                 user_id=user_id,
             )
+    # —— 许可跟人走：先给到人手里（管理员之后再在「许可分配」里转给别人）——
+    if seat_count:
+        already = {
+            str(row.user_id)
+            for row in db.scalars(
+                select(UserLicense).where(
+                    UserLicense.tenant_id == tenant_id, UserLicense.status == "active"
+                )
+            ).all()
+        }
+        if len(already) < seat_count:
+            admin_ids = {
+                str(uid)
+                for (uid,) in db.execute(
+                    select(UserRole.user_id)
+                    .join(Role, Role.id == UserRole.role_id)
+                    .where(
+                        UserRole.user_id.in_(
+                            select(User.id).where(User.tenant_id == tenant_id, User.status == "active")
+                        ),
+                        Role.code == "tenant_admin",
+                    )
+                ).all()
+            }
+            candidates = db.scalars(
+                select(User).where(User.tenant_id == tenant_id, User.status == "active").order_by(User.created_at)
+            ).all()
+            # 管理员优先 —— 否则租户一开订阅全员无许可，谁也动不了
+            candidates = sorted(candidates, key=lambda u: 0 if str(u.id) in admin_ids else 1)
+            for u in candidates:
+                if len(already) >= seat_count:
+                    break
+                if str(u.id) in already:
+                    continue
+                db.add(
+                    UserLicense(
+                        tenant_id=tenant_id,
+                        user_id=u.id,
+                        license_code="standard",
+                        source="trial" if is_trial else "plan",
+                        status="active",
+                        starts_on=today,
+                        ends_on=trial_end if is_trial else period_end,
+                        assigned_by=user_id,
+                        note=note or f"随 {plan.code} 发放",
+                    )
+                )
+                already.add(str(u.id))
+    db.flush()
     return sub
 
 
@@ -642,6 +722,8 @@ class PlatformAssignPlanIn(BaseModel):
     plan_code: str
     grant_quotas: bool = True
     note: str | None = None
+    #: 已购**许可份额**（按用户数收费）：3 用户起。留空取套餐的 min_seats。
+    seats: int | None = None
 
 
 @router.post("/platform/saas/tenants/{tenant_id}/assign-plan")
@@ -678,6 +760,7 @@ def platform_assign_plan(
         user_id=auth.user_id,
         grant_quotas=body.grant_quotas,
         note=body.note or f"Platform assigned {plan.code}",
+        seats=body.seats,
     )
     db.commit()
     return {
@@ -686,6 +769,8 @@ def platform_assign_plan(
         "tenant_code": tenant.code,
         "plan_code": plan.code,
         "status": sub.status,
+        "seats": sub.seats,
+        "trial_end": sub.trial_end.isoformat() if sub.trial_end else None,
         "current_period_end": sub.current_period_end.isoformat() if sub.current_period_end else None,
     }
 
@@ -739,6 +824,9 @@ def platform_cancel_subscription(
     db: Session = Depends(get_db),
 ):
     _ = auth
+    from app.models import TenantModuleLicense
+    from app.models_licensing import UserLicense
+
     tenant = db.get(Tenant, tenant_id)
     if not tenant:
         raise HTTPException(404, "Tenant not found")
@@ -751,8 +839,22 @@ def platform_cancel_subscription(
     ).all():
         sub.status = "cancelled"
         cancelled += 1
+    # 退订必须**真的收回使用权** —— 以前只把订阅置为 cancelled，
+    # 模块许可照旧 active（且 expires_at 从未写过 → 永不过期），
+    # 于是"退订后仍能访问全模块"。许可（跟人走的那份）一并回收。
+    for lic in db.scalars(
+        select(TenantModuleLicense).where(TenantModuleLicense.tenant_id == tenant_id)
+    ).all():
+        if lic.status in ("active", "grace"):
+            lic.status = "expired"
+    revoked = 0
+    for row in db.scalars(
+        select(UserLicense).where(UserLicense.tenant_id == tenant_id, UserLicense.status == "active")
+    ).all():
+        row.status = "revoked"
+        revoked += 1
     db.commit()
-    return {"ok": True, "tenant_code": tenant.code, "cancelled": cancelled}
+    return {"ok": True, "tenant_code": tenant.code, "cancelled": cancelled, "licenses_revoked": revoked}
 
 
 # ───────── Tenant subscription & wallet (read + future checkout) ─────────

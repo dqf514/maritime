@@ -264,14 +264,17 @@
     .plan .btn { margin-top: auto; }
     .price-foot { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 0.6rem; }
 
-    .tiers {
-      width: 100%;
-      border-collapse: collapse;
+    .tiers-wrap {
+      overflow-x: auto;
       background: var(--card);
       border: 1px solid var(--hair);
       border-radius: 14px;
-      overflow: hidden;
       box-shadow: 0 12px 34px rgba(15, 28, 40, 0.05);
+    }
+    .tiers {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
       font-size: 0.95rem;
     }
     .tiers th, .tiers td { padding: 0.85rem 1.1rem; text-align: left; border-bottom: 1px solid var(--hair); }
@@ -390,7 +393,7 @@
           <p class="note">3 用户起 · 3 用户首年合计 ¥54,000（订阅 24,000 + 实施 30,000）</p>
           <ul>
             <li><b>全部功能开放</b>：估算与 TCE、合同与条款、执行跟踪、装卸时间与滞期速遣、单证、发票结算、分析、风控、MariAI、导出</li>
-            <li>一个可登录账号算一个用户，只读账号同样占数</li>
+            <li>只读账号不占数，许可由管理员指定给具体的人</li>
             <li>首年含 2 场培训与基础数据导入</li>
             <li>续费按签约价，不随新单价上调</li>
             <li>3 年以上签约 95 折</li>
@@ -476,7 +479,7 @@
       <div class="faq">
         <details>
           <summary>用户数到底怎么算？</summary>
-          <p>一个可登录账号算一个用户，<b>只读账号同样占用户数</b>。不建议多人共用一个账号 —— 操作记录和权限会分不清。</p>
+          <p>账号随便加，<b>只读账号不占数</b>；管理员把<b>许可指定给具体的人</b>，谁拿到许可谁就是付费用户。不建议多人共用一个账号 —— 操作记录和权限会分不清。</p>
         </details>
         <details>
           <summary>能不能只买其中几个模块？</summary>

@@ -23,6 +23,8 @@ import app.models_wave1  # noqa: F401
 import app.models_vessel_ext  # noqa: F401
 import app.models_domain  # noqa: F401
 import app.models_saas  # noqa: F401
+import app.models_licensing  # noqa: F401
+import app.models_service_request  # noqa: F401
 import app.models_ship  # noqa: F401
 import app.models_identity  # noqa: F401
 import app.models_i18n  # noqa: F401
@@ -58,6 +60,8 @@ import app.models_voyage_ext  # noqa: F401
 import app.services.automation  # noqa: F401 — 注册域事件处理器（与路由导入顺序无关）
 import app.services.task_completion  # noqa: F401 — 注册任务自动完成的事件处理器
 from app.routers.admin_platform import router as admin_router
+from app.routers.licensing import router as licensing_router
+from app.routers.service_requests import router as service_requests_router
 from app.routers.ai_chat import router as ai_chat_router
 from app.routers.ai_actions import router as ai_actions_router
 from app.routers.ai_assist import router as ai_assist_router
@@ -503,6 +507,8 @@ install_error_handlers(app)
 app.include_router(platform_router, prefix="/api/v1")
 app.include_router(platform_ops_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
+app.include_router(licensing_router, prefix="/api/v1")
+app.include_router(service_requests_router, prefix="/api/v1")
 app.include_router(saas_router, prefix="/api/v1")
 app.include_router(masterdata_router, prefix="/api/v1")
 app.include_router(reference_router, prefix="/api/v1")

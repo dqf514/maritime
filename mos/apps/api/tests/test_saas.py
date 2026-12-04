@@ -51,16 +51,18 @@ def test_platform_assign_plan(client, auth_headers):
     hp = {"Authorization": f"Bearer {plat.json()['access_token']}"}
     tenants = client.get("/api/v1/platform/tenants", headers=hp).json()
     demo = next(t for t in tenants if t["code"] == "demo")
+    # 按用户数收费（口径 2026-12-04）：标准版 8,000/用户/年，3 用户起
     assigned = client.post(
         f"/api/v1/platform/saas/tenants/{demo['id']}/assign-plan",
         headers=hp,
-        json={"plan_code": "fleet", "grant_quotas": False, "note": "offline contract"},
+        json={"plan_code": "standard", "grant_quotas": False, "note": "offline contract", "seats": 3},
     )
     assert assigned.status_code == 200, assigned.text
-    assert assigned.json()["plan_code"] == "fleet"
+    assert assigned.json()["plan_code"] == "standard"
+    assert assigned.json()["seats"] == 3
     sub = client.get("/api/v1/billing/subscription", headers=h).json()
     assert sub["status"] == "active"
-    assert sub["plan"]["code"] == "fleet"
+    assert sub["plan"]["code"] == "standard"
     # tenant cannot confirm-paid anymore
     deny = client.post("/api/v1/billing/topup", headers=h, json={"pack_code": "ai_1m"})
     assert deny.status_code == 403

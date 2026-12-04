@@ -462,78 +462,102 @@ def seed_saas_catalog(db: Session) -> None:
         if not db.scalar(select(UsageMeterDef).where(UsageMeterDef.code == code)):
             db.add(UsageMeterDef(code=code, name=name, unit=unit, overage_price=overage, currency="USD"))
 
-    if not db.scalar(select(SaaSPlan).where(SaaSPlan.code == "starter")):
+    # —— 套餐目录（定价口径 2026-12-04：按用户数收费，**不拆模块**）——
+    #
+    #  标准版 8,000 / 用户 / 年，3 用户起；全部功能开放；
+    #  AI **不按 Token 计费**（模型由客户自备，我们只做接入支持）→ 套餐不带
+    #  ai.tokens 配额；用量包（AI token 包）也不再对外销售（见下）。
+    #  私有化：实施 500,000 起 + 年维护 20%（实施费与服务项走线下合同）。
+    _all_modules = {m[0]: True for m in CORE_MODULES}
+    plan_specs = [
+        (
+            "standard",
+            "标准版 Standard",
+            "按用户数订阅 —— 全部功能开放，3 用户起（8,000 / 用户 / 年）",
+            "yearly",
+            Decimal("8000"),
+            Decimal("8000"),
+            3,
+            90,
+            "standard",
+        ),
+        (
+            "trial",
+            "免费试用 Trial",
+            "90 天 · 1 个用户 · 全部功能 · 到期转只读（数据保留 30 天）",
+            "yearly",
+            Decimal("0"),
+            None,
+            1,
+            90,
+            "trial",
+        ),
+        (
+            "private",
+            "私有化部署 Private",
+            "部署到客户机房或专属云 —— 实施 500,000 起 + 年维护 20%（按项目报价）",
+            "yearly",
+            Decimal("500000"),
+            None,
+            None,
+            None,
+            "private",
+        ),
+    ]
+    for code, name, desc, period, amount, per_seat, min_seats, trial_days, kind in plan_specs:
+        existing = db.scalar(select(SaaSPlan).where(SaaSPlan.code == code))
+        if existing:
+            # 口径变更必须同步到已入库的套餐 —— 否则官网与后台目录两套价格并存
+            existing.name = name
+            existing.description = desc
+            existing.billing_period = period
+            existing.price_amount = amount
+            existing.currency = "CNY"
+            existing.price_per_seat = per_seat
+            existing.min_seats = min_seats
+            existing.trial_days = trial_days
+            existing.plan_kind = kind
+            existing.included_modules = dict(_all_modules)
+            existing.included_quotas = {}
+            existing.seat_limit = None
+            existing.status = "active"
+            continue
         db.add(
             SaaSPlan(
-                code="starter",
-                name="Starter",
-                description="Solo / micro operator — core commercial modules",
-                billing_period="monthly",
-                price_amount=Decimal("499"),
-                included_modules={
-                    "masterdata": True,
-                    "estimate": True,
-                    "chartering": True,
-                    "operations": True,
-                    "email": True,
-                    "dataops": True,
-                    "ai": True,
-                },
-                included_quotas={"ai.tokens": 500000, "api.calls": 50000},
-                seat_limit=5,
-            )
-        )
-    if not db.scalar(select(SaaSPlan).where(SaaSPlan.code == "fleet")):
-        db.add(
-            SaaSPlan(
-                code="fleet",
-                name="Fleet Pro",
-                description="Mid fleet — finance, laytime, twin, analytics",
-                billing_period="monthly",
-                price_amount=Decimal("2499"),
-                included_modules={
-                    "masterdata": True,
-                    "estimate": True,
-                    "chartering": True,
-                    "operations": True,
-                    "laytime": True,
-                    "finance": True,
-                    "claims": True,
-                    "bunker": True,
-                    "email": True,
-                    "analytics": True,
-                    "twin": True,
-                    "ai": True,
-                    "dataops": True,
-                    "workflow": True,
-                    "ship_mgmt": True,
-                },
-                included_quotas={"ai.tokens": 5000000, "api.calls": 500000, "storage.gb": 100},
-                seat_limit=50,
-            )
-        )
-    if not db.scalar(select(SaaSPlan).where(SaaSPlan.code == "enterprise")):
-        db.add(
-            SaaSPlan(
-                code="enterprise",
-                name="Enterprise",
-                description="Group / multi-brand — pooling, risk, unlimited seats",
-                billing_period="yearly",
-                price_amount=Decimal("99000"),
-                included_modules={m[0]: True for m in CORE_MODULES},
-                included_quotas={"ai.tokens": 50000000, "api.calls": 5000000, "storage.gb": 2000},
+                code=code,
+                name=name,
+                description=desc,
+                billing_period=period,
+                price_amount=amount,
+                currency="CNY",
+                price_per_seat=per_seat,
+                min_seats=min_seats,
+                trial_days=trial_days,
+                plan_kind=kind,
+                included_modules=dict(_all_modules),
+                included_quotas={},
                 seat_limit=None,
             )
         )
+    # 旧的分档套餐（starter / fleet / enterprise）下线 —— 不留两套价格
+    for legacy_code in ("starter", "fleet", "enterprise"):
+        legacy = db.scalar(select(SaaSPlan).where(SaaSPlan.code == legacy_code))
+        if legacy is not None:
+            legacy.status = "inactive"
 
+    # 用量包：AI token 包**不对外销售**（口径：模型自备、不按 Token 计费、
+    # 平台不抽成）—— 保留记录但下线，避免后台目录里出现第二套价格。
     packs = [
         ("ai_1m", "AI 1M tokens", "ai.tokens", Decimal("1000000"), Decimal("29")),
         ("ai_10m", "AI 10M tokens", "ai.tokens", Decimal("10000000"), Decimal("249")),
         ("api_100k", "API 100k calls", "api.calls", Decimal("100000"), Decimal("19")),
     ]
     for code, name, meter, qty, price in packs:
-        if not db.scalar(select(UsagePack).where(UsagePack.code == code)):
+        row = db.scalar(select(UsagePack).where(UsagePack.code == code))
+        if not row:
             db.add(UsagePack(code=code, name=name, meter_code=meter, quantity=qty, price_amount=price))
+        elif code.startswith("ai_"):
+            row.status = "inactive"
 
     for code, name, status in [
         ("manual", "Manual / Wire transfer", "active"),

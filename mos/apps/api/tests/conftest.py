@@ -28,6 +28,8 @@ from app.db import Base, get_db  # noqa: E402
 from app.models import Tenant  # noqa: E402
 import app.models  # noqa: E402, F401
 import app.models_audit  # noqa: E402, F401
+import app.models_licensing  # noqa: E402, F401
+import app.models_service_request  # noqa: E402, F401
 import app.models_onboarding  # noqa: E402, F401
 import app.models_task  # noqa: E402, F401
 import app.models_task_center  # noqa: E402, F401

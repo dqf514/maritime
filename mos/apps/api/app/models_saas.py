@@ -39,6 +39,15 @@ class SaaSPlan(Base):
     included_modules: Mapped[dict] = mapped_column(JSON, default=dict)  # {module: true}
     included_quotas: Mapped[dict] = mapped_column(JSON, default=dict)  # {ai.tokens: 1e6, ...}
     seat_limit: Mapped[int | None] = mapped_column(default=None)
+    # —— 按用户数收费（口径 2026-12-04）——
+    #: 每席位单价（标准版 8,000 / 用户 / 年）；None = 用 price_amount 整包价
+    price_per_seat: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
+    #: 起订席位（标准版 3 用户起）
+    min_seats: Mapped[int | None] = mapped_column(default=None)
+    #: 试用天数（免费试用 90 天）
+    trial_days: Mapped[int | None] = mapped_column(default=None)
+    #: 计划种类：standard（按用户订阅）| private（私有化）| trial（试用）
+    plan_kind: Mapped[str] = mapped_column(Text, default="standard")
     is_public: Mapped[bool] = mapped_column(Boolean, default=True)
     status: Mapped[str] = mapped_column(Text, default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -80,6 +89,12 @@ class TenantSubscription(Base):
     status: Mapped[str] = mapped_column(Text, default="trialing")  # trialing|active|past_due|cancelled
     started_on: Mapped[date] = mapped_column(Date, nullable=False)
     current_period_end: Mapped[date | None] = mapped_column(Date)
+    #: 已购**许可份额**（按用户数收费）：3 用户起 = 3；None = 不限
+    seats: Mapped[int | None] = mapped_column(default=None)
+    #: 试用截止（免费试用 90 天）—— 到期转只读，数据保留 30 天
+    trial_end: Mapped[date | None] = mapped_column(Date)
+    #: 续费价快照 —— 改套餐价不影响已签合同（"续费按签约价"）
+    renewal_price_amount: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
     auto_renew: Mapped[bool] = mapped_column(Boolean, default=True)
     meta: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

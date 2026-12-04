@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StateView } from "@/components/StateView";
 import { DataGrid } from "@/components/grid";
 import type { ColumnDef } from "@/components/grid/types";
-import { apiListLicenses } from "@/lib/api";
+import { apiListModuleLicenses } from "@/lib/api";
 import { msgOf } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 
@@ -22,7 +22,7 @@ export default function LicensesPage() {
     setLoading(true);
     setErr(null);
     try {
-      const list = await apiListLicenses();
+      const list = await apiListModuleLicenses();
       setRows(Array.isArray(list) ? list : []);
     } catch (ex) {
       setErr(msgOf(ex));

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>价格体系 — MariOS | 航运商业操作系统</title>
 <meta name="description" content="MariOS 价格体系：按用户订阅 8,000 元/用户/年，3 用户起售，全部功能开放；实施费 3 万；私有化部署 50 万起。含试用、退款与开票说明。">
+<!-- 申请单提交的后端地址（留空 = 只走邮件）；部署时改成正式 API 域名 -->
+<meta name="marios-api-base" content="">
 <style>
 :root{
   --bg:#050c18;--bg2:#081226;--bg3:#0a1830;--panel:#0c1a33;--panel2:#0e2040;
@@ -144,6 +146,27 @@ section{padding:64px 0;scroll-margin-top:92px}
 .apply-card h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;margin-bottom:14px}
 .apply-card p{color:var(--muted);font-size:15.5px;max-width:640px;margin:0 auto 26px}
 .apply-note{margin-top:22px;font-size:13px;color:var(--muted2)}
+.apply-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;text-align:left;margin-top:8px}
+.apply-form .field{display:flex;flex-direction:column;gap:6px}
+.apply-form .field-wide{grid-column:1 / -1}
+.apply-form label{font-size:13px;color:var(--muted)}
+.apply-form .req{color:var(--bad);margin-left:3px}
+.apply-form input[type=text],.apply-form input[type=email],.apply-form input[type=tel],
+.apply-form input[type=number],.apply-form select,.apply-form textarea{
+  padding:11px 13px;border-radius:10px;font-size:14px;color:var(--txt);
+  background:rgba(6,14,28,.72);border:1px solid var(--line2);font-family:inherit;width:100%;
+}
+.apply-form input:focus,.apply-form select:focus,.apply-form textarea:focus{outline:none;border-color:var(--cyan)}
+.apply-form textarea{resize:vertical}
+.apply-form .checks{display:flex;flex-wrap:wrap;gap:10px 20px}
+.apply-form .check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.apply-form .check input{width:16px;height:16px;accent-color:var(--cyan)}
+.apply-actions{grid-column:1 / -1;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#apply-msg.ok{color:var(--good)}
+#apply-msg.err{color:var(--bad)}
+@media (max-width:640px){
+  .apply-form{grid-template-columns:1fr}
+}
 footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
 .foot-inner{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
 .foot-brand{max-width:340px}
@@ -201,7 +224,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
       <div class="sec-kicker">价格体系 <span class="en">/ Pricing</span></div>
       <h1>按用户订阅，功能全开</h1>
       <p class="sec-desc">
-        不拆模块、不设"加钱解锁"：付费用户全部功能可用。一个可登录账号算一个用户，3 个用户起售。
+        不拆模块、不设"加钱解锁"：付费用户全部功能可用。按实际使用人数订阅，3 个用户起售。
         价格以本页为准 —— 页面没写的，我们不开口。
       </p>
       <div class="hero-price">
@@ -240,7 +263,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
         <div class="price-note">3 用户起 · 3 用户首年合计 ¥54,000（订阅 24,000 + 实施 30,000）</div>
         <ul class="price-list">
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>全部功能开放</b>：估算与 TCE、合同与条款、执行跟踪、装卸时间与滞期速遣、单证、发票结算、分析、风控、MariAI、导出</span></li>
-          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一个可登录账号算一个用户，只读账号同样占数</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>只读账号不占数</b>，许可由管理员指定给具体的人</span></li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>首年含 2 场培训与基础数据导入</span></li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>续费按签约价</b>，涨价只对新单生效</span></li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.4" stroke="#4ade80" stroke-width="1.5"/><path d="M6.2 10.4l2.4 2.4 5-5.4" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3 年以上签约 95 折</span></li>
@@ -318,8 +341,8 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
           </table>
         </div>
         <div class="ptable-foot">
-          <b>计费规则</b>：年付；3 年以上签约 95 折。一个可登录账号算一个用户，只读账号同样占用户数；
-          不建议多人共用一个账号 —— 操作记录和权限会分不清。
+          <b>计费规则</b>：年付；3 年以上签约 95 折。<b>只读账号不占数</b>，账号随便加；
+          管理员把许可指定给谁，谁就是付费用户 —— 换人时把许可转给新人即可。
         </div>
       </div>
 
@@ -386,7 +409,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
       </div>
       <div class="rule-card">
         <h3>席位定义</h3>
-        <p>一个可登录账号算一个用户，<b>只读账号同样占用户数</b>。不建议多人共用一个账号 —— 操作记录和权限会分不清。</p>
+        <p>账号随便加，<b>只读账号不占数</b>；管理员把<b>许可指定给具体的人</b>，谁拿到许可谁就是付费用户（跟 Office 365 的席位一样，换人时把许可转给新人）。不建议多人共用一个账号 —— 操作记录和权限会分不清。</p>
       </div>
       <div class="rule-card">
         <h3>续费与涨价</h3>
@@ -549,13 +572,59 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
         告诉我们大概几个人用、要不要私有化、要不要对接 ERP / 邮箱 / SSO，
         我们按正式口径出一份报价单。正式开通的流程以本页为准 —— 具体支付与合同方式由商务在报价时确认。
       </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="mailto:contact@marios.example?subject=MariOS%20%E5%BC%80%E9%80%9A%E5%92%A8%E8%AF%A2">
-          申请开通 / 索取报价
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a class="btn btn-ghost" href="index.html">先看产品介绍</a>
-      </div>
+
+      <form class="apply-form" id="apply-form" novalidate>
+        <div class="field">
+          <label for="af-kind">我要</label>
+          <select id="af-kind" name="kind">
+            <option value="trial">申请 90 天免费试用</option>
+            <option value="activation">按标准版开通（要正式报价）</option>
+            <option value="private">私有化部署（要实施报价）</option>
+            <option value="quote">只是想问个价</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="af-company">公司名称</label>
+          <input id="af-company" name="company" type="text" autocomplete="organization" placeholder="例如：XX 航运有限公司" />
+        </div>
+        <div class="field">
+          <label for="af-name">联系人</label>
+          <input id="af-name" name="contact_name" type="text" autocomplete="name" placeholder="怎么称呼您" />
+        </div>
+        <div class="field">
+          <label for="af-email">邮箱<span class="req">*</span></label>
+          <input id="af-email" name="email" type="email" required autocomplete="email" placeholder="用于接收开通信息与报价" />
+        </div>
+        <div class="field">
+          <label for="af-phone">电话</label>
+          <input id="af-phone" name="phone" type="tel" autocomplete="tel" placeholder="选填" />
+        </div>
+        <div class="field">
+          <label for="af-seats">大约几个人用</label>
+          <input id="af-seats" name="seats" type="number" min="1" step="1" placeholder="3 用户起" />
+        </div>
+        <div class="field field-wide">
+          <label>还需要的</label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="needs_private" /> 私有化部署（数据放自己服务器）</label>
+            <label class="check"><input type="checkbox" name="needs_integration" /> 对接 SSO / ERP / 邮件系统</label>
+            <label class="check"><input type="checkbox" name="needs_migration" /> 历史数据迁移（Excel / 旧系统）</label>
+          </div>
+        </div>
+        <div class="field field-wide">
+          <label for="af-message">补充说明</label>
+          <textarea id="af-message" name="message" rows="3" placeholder="船型、船队规模、上线时间等"></textarea>
+        </div>
+        <div class="apply-actions">
+          <button type="submit" class="btn btn-primary" id="apply-submit">
+            提交申请
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a class="btn btn-ghost" href="mailto:contact@marios.example?subject=MariOS%20%E5%BC%80%E9%80%9A%E5%92%A8%E8%AF%A2">改用邮件联系</a>
+        </div>
+        <p class="apply-note" id="apply-msg" role="status"></p>
+      </form>
+
       <p class="apply-note">
         也可以先申请 <b>90 天免费试用</b>（1 个用户、全部功能、可导入自己的数据）—— 试用到期转只读，不会自动扣费。
       </p>
@@ -601,5 +670,84 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:40px}
   </div>
 </footer>
 
+<script>
+(function () {
+  "use strict";
+  // 申请单提交 —— 走后端公开端点；接口不可达时退回邮件（不能让客户填完表单却没反应）
+  var API_BASE = document.querySelector('meta[name="marios-api-base"]');
+  var base = API_BASE ? API_BASE.getAttribute("content") : "";
+  var form = document.getElementById("apply-form");
+  var msg = document.getElementById("apply-msg");
+  var submit = document.getElementById("apply-submit");
+  if (!form || !msg) return;
+
+  function say(text, cls) {
+    msg.textContent = text;
+    msg.className = "apply-note " + (cls || "");
+  }
+
+  function mailtoFallback(data) {
+    var lines = [
+      "申请类型：" + data.kind,
+      "公司：" + (data.company || ""),
+      "联系人：" + (data.contact_name || ""),
+      "邮箱：" + (data.email || ""),
+      "电话：" + (data.phone || ""),
+      "预计人数：" + (data.seats || ""),
+      "需要私有化：" + (data.needs_private ? "是" : "否"),
+      "需要系统对接：" + (data.needs_integration ? "是" : "否"),
+      "需要历史数据迁移：" + (data.needs_migration ? "是" : "否"),
+      "补充：" + (data.message || "")
+    ];
+    var href = "mailto:contact@marios.example?subject=" +
+      encodeURIComponent("MariOS 开通咨询") + "&body=" + encodeURIComponent(lines.join("\n"));
+    window.location.href = href;
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = (form.querySelector("#af-email").value || "").trim();
+    if (!email) {
+      say("请填邮箱 —— 开通信息与报价都发到这里。", "err");
+      return;
+    }
+    var seats = parseInt(form.querySelector("#af-seats").value || "", 10);
+    var payload = {
+      kind: form.querySelector("#af-kind").value,
+      company: (form.querySelector("#af-company").value || "").trim() || null,
+      contact_name: (form.querySelector("#af-name").value || "").trim() || null,
+      email: email,
+      phone: (form.querySelector("#af-phone").value || "").trim() || null,
+      seats: seats > 0 ? seats : null,
+      needs_private: form.querySelector('[name="needs_private"]').checked,
+      needs_integration: form.querySelector('[name="needs_integration"]').checked,
+      needs_migration: form.querySelector('[name="needs_migration"]').checked,
+      message: (form.querySelector("#af-message").value || "").trim() || null
+    };
+    if (!base) {
+      mailtoFallback(payload);
+      return;
+    }
+    submit.disabled = true;
+    say("正在提交…", "");
+    fetch(base + "/api/v1/public/service-requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (body) {
+      say("已收到申请（编号 " + (body.id || "").slice(0, 8) + "）—— 我们会在一个工作日内联系你。", "ok");
+      form.reset();
+    }).catch(function () {
+      say("在线提交没成功，已改为邮件方式，请点下面的「改用邮件联系」。", "err");
+      mailtoFallback(payload);
+    }).finally(function () {
+      submit.disabled = false;
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -66,6 +66,8 @@ import app.models_wave1  # noqa: F401,E402
 import app.models_vessel_ext  # noqa: F401,E402
 import app.models_domain  # noqa: F401,E402
 import app.models_saas  # noqa: F401,E402
+import app.models_licensing  # noqa: F401,E402
+import app.models_service_request  # noqa: F401,E402
 import app.models_ship  # noqa: F401,E402
 import app.models_identity  # noqa: F401,E402
 import app.models_i18n  # noqa: F401,E402

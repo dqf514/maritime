@@ -17,7 +17,18 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { DensityToggle } from "@/components/DensityToggle";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/Breadcrumb";
 import { clearLookupCache } from "@/components/LookupSelect";
-import { apiGet, apiLogout, apiMe, assetUrl, readStorage, removeStorage, TOKEN_STORAGE_KEY, type Me } from "@/lib/api";
+import {
+  apiGet,
+  apiListLicenses,
+  apiLogout,
+  apiMe,
+  assetUrl,
+  readStorage,
+  removeStorage,
+  TOKEN_STORAGE_KEY,
+  type LicenseList,
+  type Me,
+} from "@/lib/api";
 import { LanguageSwitcher, useI18n } from "@/lib/i18n";
 import { setDefaultTimeZone } from "@/lib/datetime";
 import { AiAssistant } from "@/components/ai/AiAssistant";
@@ -97,6 +108,8 @@ export function AppShell({
 }) {
   const [me, setMe] = useState<Me | null>(null);
   const [shell, setShell] = useState<ShellBootstrap | null>(null);
+  // 席位 / 只读（许可跟人走）—— 端点仅租户管理员可读，普通用户拿不到就整段不显示。
+  const [lic, setLic] = useState<LicenseList | null>(null);
   const [iconUrl, setIconUrl] = useState("/branding/mark.svg");
   const [productName, setProductName] = useState("MariOS");
   const [navCollapsed, setNavCollapsed] = useState(false);
@@ -134,7 +147,7 @@ export function AppShell({
     // Session lives in an HttpOnly cookie (sent via credentials:"include");
     // the legacy localStorage token is only a fallback header credential.
     // Probe /me directly — a 401 lands in the catch below and redirects to /login.
-    const [m, s, b] = await Promise.all([
+    const [m, s, b, l] = await Promise.all([
       apiMe(),
       apiGet("/api/v1/shell/bootstrap"),
       // 品牌是**可选**数据：取不到就退回默认品牌，不必打断用户，
@@ -143,9 +156,17 @@ export function AppShell({
         console.warn("[branding] 加载失败，使用默认品牌", ex);
         return null;
       }),
+      // 席位 / 只读：仅租户管理员可读 —— 403 是常态（普通用户），不报错、不显示。
+      apiListLicenses().catch((ex) => {
+        if ((ex as { status?: number } | null)?.status !== 403) {
+          console.warn("[shell] 席位信息读取失败", ex);
+        }
+        return null;
+      }),
     ]);
     setMe(m);
     setShell(s);
+    setLic(l);
     // 全局默认时区：租户 default_timezone（如 Asia/Singapore = UTC+8）。
     // 所有未显式传 tz 的 formatInTz 调用都会跟随它，而不是固定 UTC。
     setDefaultTimeZone(m?.tenant?.default_timezone);
@@ -514,6 +535,19 @@ export function AppShell({
                 tier: me.tenant.profile_tier,
               })}
             </span>
+            {lic && lic.entitlement.kind !== "demo" ? (
+              <span className="muted">
+                {lic.entitlement.seats_total == null
+                  ? t("shell.seats_unlimited", "{used} seats", { used: lic.entitlement.seats_used })
+                  : t("shell.seats", "{used}/{total} seats", {
+                      used: lic.entitlement.seats_used,
+                      total: lic.entitlement.seats_total,
+                    })}
+              </span>
+            ) : null}
+            {lic?.entitlement.read_only ? (
+              <span className="badge badge-warn">{t("shell.readonly", "Read-only")}</span>
+            ) : null}
             <span className="muted">{roleLabel}</span>
             <span className="statusbar-search-hint">{t("shell.omni_search", "搜索 (Ctrl+K)")}</span>
             <span className="ok-dot">{t("common.online", "在线")}</span>
