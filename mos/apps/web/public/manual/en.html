@@ -29,16 +29,20 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    /* 手册页与全站同宽（1600px）并整体居中 —— 原先目录列贴左、正文限宽 920px，
+       在 2K 屏上正文缩在左边三分之一，看着"没居中、页面很窄"。 */
     .layout {
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      min-height: 100vh;
+      grid-template-columns: 260px minmax(0, 1fr);
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 64px);
     }
     .toc {
       position: sticky;
-      top: 0;
+      top: 64px; /* 让开顶部导航 */
       align-self: start;
-      height: 100vh;
+      height: calc(100vh - 64px);
       overflow: auto;
       background: var(--sea-deep);
       color: #e8f1f5;
@@ -55,7 +59,10 @@
       text-decoration: none;
     }
     .toc a:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .main { padding: 1.5rem 2rem 3rem; max-width: 920px; }
+    .main { padding: 1.6rem 2.5rem 3rem; max-width: none; }
+    /* 正文行长控制在 ~72ch —— 手册内容列现在有 1300px 宽，不收窄会一行太长不好读；
+       表格与代码块仍占满整列。 */
+    .main p, .main ul, .main ol { max-width: 72ch; }
     header.hero {
       background: linear-gradient(160deg, var(--sea-deep), var(--sea-mid));
       color: #eef3f6;
@@ -174,8 +181,8 @@
       font-size: 0.85rem;
     }
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
-      .toc { position: relative; height: auto; max-height: none; }
+      .layout { grid-template-columns: 1fr; max-width: none; }
+      .toc { position: relative; top: auto; height: auto; max-height: none; }
     }
     @media (max-width: 820px) {
     }

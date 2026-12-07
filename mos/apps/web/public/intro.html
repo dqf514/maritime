@@ -24,7 +24,7 @@
   --good:#4ade80;
   --bad:#fb7d7d;
   --radius:18px;
-  --maxw:1160px;
+  --maxw:1600px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -39,7 +39,7 @@ body{
 }
 ::selection{background:rgba(43,181,176,.3)}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 30px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 40px}
 .en{font-family:Ubuntu,"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
 
 /* ---------- 背景 ---------- */
@@ -148,7 +148,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
 .src-note b{color:var(--muted)}
 
 /* ---------- 一天动线 ---------- */
-.day-flow{display:flex;flex-direction:column;gap:56px;max-width:960px;margin:0 auto}
+.day-flow{display:flex;flex-direction:column;gap:56px;max-width:1360px;margin:0 auto}
 .day-step{
   display:grid;grid-template-columns:200px 1fr;gap:44px;align-items:center;
   background:linear-gradient(180deg,var(--panel),var(--bg3));
@@ -188,7 +188,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
 
 /* ---------- 信任区 ---------- */
 .trust-sec{background:linear-gradient(180deg,transparent,rgba(10,24,48,.6) 20%,rgba(10,24,48,.6) 80%,transparent)}
-.trust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:960px;margin:0 auto}
+.trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}
 .trust-card{
   display:flex;gap:18px;align-items:flex-start;
   border:1px solid var(--line);border-radius:var(--radius);
@@ -200,7 +200,7 @@ h2.sec-title{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.28;m
   background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.3)}
 
 /* ---------- 开始使用 ---------- */
-.start-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1020px;margin:0 auto}
+.start-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
 .start-card{
   position:relative;border:1px solid var(--line);border-radius:var(--radius);
   background:linear-gradient(180deg,var(--panel),var(--bg3));
@@ -261,7 +261,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 56px}
   .day-step:nth-child(even) .day-art{order:0}
   .day-art{max-width:220px;margin:0 auto}
   section{padding:76px 0}
-  .wrap{padding:0 22px}
+  .wrap{padding:0 20px}
   body{font-size:16.5px}
 }
 </style>
